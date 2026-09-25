@@ -1,13 +1,29 @@
 import { cache } from 'react';
 import uniq from 'lodash/uniq';
+import { Prisma } from '@/lib/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import type { Community, CommunityFeed, CommunityMember, CommunityStats, FeedSort, Tag, TagPostCount } from '@/lib/types';
 import { mapCommunityMemberRow, mapCommunityRow, mapTagRow } from './mappers';
 import { listPostSorted } from './post.queries';
 import { batchAuthorsForIDs, batchUserStatsForIDs } from './user.queries';
 
+type CommunityTagRow = {
+  slug: string;
+  label: string;
+  hashColor: string;
+  avatarUrl: string | null;
+};
+
 export const listCommunity = cache(async (): Promise<Tag[]> => {
-  const rows = await prisma.community.findMany({ orderBy: { slug: 'asc' } });
+  const rows = await prisma.$queryRaw<CommunityTagRow[]>(Prisma.sql`
+    SELECT
+      slug,
+      label,
+      hash_color AS "hashColor",
+      avatar_url AS "avatarUrl"
+    FROM community
+    ORDER BY slug ASC
+  `);
   return rows.map(mapTagRow);
 });
 

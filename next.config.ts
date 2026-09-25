@@ -6,7 +6,10 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '10mb',
     },
   },
+  transpilePackages: ['pg', '@prisma/client'],
+  serverExternalPackages: ['pg-cloudflare'],
   images: {
+    unoptimized: true,
     remotePatterns: [
       { protocol: 'https', hostname: 'files.ivory.atlascelestia.site' },
       { protocol: 'https', hostname: 'vmqvrslwbsdsfcyvocfm.supabase.co' },

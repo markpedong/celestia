@@ -1,4 +1,4 @@
-import sharp from 'sharp';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { ACCEPTED_IMAGE_TYPES, IMAGE_CACHE_CONTROL, MAX_IMAGE_BYTES, MAX_POST_IMAGES } from '@/constants';
 import { HTTP_MESSAGE } from '@/constants/enums';
 import { getCurrentUserID } from '@/lib/auth';
@@ -16,11 +16,16 @@ const validateImage = (value: File) => {
   if (value.size > MAX_IMAGE_BYTES) throw new Error('Images must be 2 MB or smaller.');
 };
 
-const optimizeImage = async (value: File) =>
-  sharp(Buffer.from(await value.arrayBuffer()), { animated: value.type === 'image/gif' })
-    .rotate()
-    .webp({ quality: 80, effort: 6 })
-    .toBuffer();
+const optimizeImage = async (value: File) => {
+  const { env } = getCloudflareContext();
+  const source = new Response(value.stream()).body;
+  if (!source) throw new Error('Unable to read image data.');
+
+  const result = await env.IMAGES.input(source)
+    .output({ format: 'image/webp', quality: 80, anim: value.type === 'image/gif' });
+
+  return result.response().arrayBuffer();
+};
 
 const getImageBucket = (value: FormDataEntryValue | null): ImageBucket => {
   if (typeof value !== 'string' || !IMAGE_BUCKETS.has(value as ImageBucket)) throw new Error('Invalid image bucket.');

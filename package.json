@@ -17,7 +17,10 @@
     "watch:commits:status": "node scripts/auto-commit.mjs status",
     "db:deploy": "prisma migrate deploy && prisma generate && tsx scripts/apply-supabase-rls.ts && tsx scripts/setup-supabase-storage.ts",
     "db:push": "prisma db push && prisma generate && tsx scripts/apply-supabase-rls.ts",
-    "db:reset": "tsx scripts/confirm-db-reset.ts && prisma migrate reset --force && tsx scripts/apply-supabase-rls.ts && tsx scripts/reset-supabase-auth.ts && tsx scripts/empty-supabase-storage.ts && tsx scripts/setup-supabase-storage.ts"
+    "db:reset": "tsx scripts/confirm-db-reset.ts && prisma migrate reset --force && tsx scripts/apply-supabase-rls.ts && tsx scripts/reset-supabase-auth.ts && tsx scripts/empty-supabase-storage.ts && tsx scripts/setup-supabase-storage.ts",
+    "preview:cloudflare": "opennextjs-cloudflare build && wrangler dev",
+    "deploy": "opennextjs-cloudflare build && wrangler deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -39,6 +42,7 @@
     "next": "16.2.6",
     "next-themes": "^0.4.6",
     "pg": "^8.22.0",
+    "pg-cloudflare": "^1.4.0",
     "radix-ui": "^1.4.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -55,6 +59,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.19.7",
     "@tailwindcss/postcss": "^4",
     "@types/lodash": "^4.17.24",
     "@types/node": "^20",
@@ -66,6 +71,7 @@
     "prisma": "^7.8.0",
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.140.0"
   }
 }

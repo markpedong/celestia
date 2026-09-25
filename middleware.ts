@@ -2,7 +2,7 @@ import { PASSWORD_RECOVERY_SESSION_COOKIE } from '@/constants';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export const proxy = async (request: NextRequest) => {
+export const middleware = async (request: NextRequest) => {
   const pathname = request.nextUrl.pathname;
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method)) {
     const fetchSite = request.headers.get('sec-fetch-site');
