@@ -1,7 +1,7 @@
 export const siteName = 'Celestia';
 
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? (
-  process.env.NODE_ENV === 'production' ? 'https://ivory.atlascelestia.site' : 'http://localhost:3000'
+  process.env.NODE_ENV === 'production' ? 'https://celestia.atlascelestia.site' : 'http://localhost:3000'
 );
 
 export const siteDescription =

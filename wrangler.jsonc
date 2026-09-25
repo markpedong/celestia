@@ -26,5 +26,11 @@
   },
   "observability": {
     "enabled": true
-  }
+  },
+  "routes": [
+    {
+      "pattern": "celestia.atlascelestia.site",
+      "custom_domain": true
+    }
+  ]
 }
