@@ -4,7 +4,7 @@ import { STALE_TIME } from '@/constants';
 import { createComment, createCommunity, createPost, deleteComment, deletePost, getChatConversations, getChatMessages, getCommunity, getCommunityFeed, getCommunityMember, getCommunityStats, getContentAction, getNotifications, getOwnedCommunities, getProfile, joinCommunity, markChatRead, markNotificationRead, sendChatMessage, setContentAction, startDirectConversation, submitReport, updateComment, updateCommunity, updatePost, updateProfile, uploadImages } from '@/services';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useSession } from './useSession';
-import type { ApiResponse, ChatConversation, ChatMessagesPage, CommentFormState, CommunityStats, ContentActionKind, ContentActionState, ContentActionTarget, FeedSort, ImageBucket, User } from '@/lib/types';
+import type { ApiResponse, ChatConversation, ChatMessagesPage, CommentFormState, ContentActionKind, ContentActionState, ContentActionTarget, FeedSort, ImageBucket, User } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { OPEN_CHAT_EVENT, PENDING_DIRECT_CONVERSATION_PREFIX, type OpenChatEventDetail } from '@/lib/chat-events';
@@ -130,54 +130,18 @@ export const useCommunityJoin = () => {
 
   return useMutation({
     mutationFn: (slug: string) => joinCommunity(slug),
-    onMutate: async slug => {
-      await Promise.all([
-        queryClient.cancelQueries({ queryKey: communityMemberQueryKey(slug) }),
-        queryClient.cancelQueries({ queryKey: communityStatsQueryKey(slug) }),
-      ]);
-
-      const previousMember = queryClient.getQueryData<ApiResponse<{ isMember: boolean }>>(communityMemberQueryKey(slug));
-      const previousStats = queryClient.getQueryData<ApiResponse<CommunityStats>>(communityStatsQueryKey(slug));
-      const nextIsMember = !previousMember?.data?.isMember;
-      const memberDelta = nextIsMember ? 1 : -1;
-
-      queryClient.setQueryData<ApiResponse<{ isMember: boolean }>>(communityMemberQueryKey(slug), current => ({
-        message: current?.message ?? 'Data fetched successfully',
-        success: current?.success ?? true,
-        data: { isMember: nextIsMember },
-      }));
-      queryClient.setQueryData<ApiResponse<CommunityStats>>(communityStatsQueryKey(slug), current => {
-        if (!current?.data) return current;
-        return {
-          ...current,
-          data: {
-            ...current.data,
-            memberCount: Math.max(0, current.data.memberCount + memberDelta),
-          },
-        };
-      });
-
-      return { previousMember, previousStats };
-    },
-    onSuccess: (response, slug, context) => {
+    onSuccess: (response, slug) => {
       if (!response.success || !response.data) {
-        if (context?.previousMember) queryClient.setQueryData(communityMemberQueryKey(slug), context.previousMember);
-        if (context?.previousStats) queryClient.setQueryData(communityStatsQueryKey(slug), context.previousStats);
         toast.error(response.message || 'Unable to update community membership.');
         return;
       }
 
-      queryClient.setQueryData<ApiResponse<{ isMember: boolean }>>(communityMemberQueryKey(slug), {
-        ...response,
-        data: { isMember: response.data.isMember },
-      });
+      queryClient.setQueryData(communityMemberQueryKey(slug), response);
       void queryClient.invalidateQueries({ queryKey: communityStatsQueryKey(slug) });
       void queryClient.invalidateQueries({ queryKey: ['community-feed', slug] });
       router.refresh();
     },
-    onError: (error, slug, context) => {
-      if (context?.previousMember) queryClient.setQueryData(communityMemberQueryKey(slug), context.previousMember);
-      if (context?.previousStats) queryClient.setQueryData(communityStatsQueryKey(slug), context.previousStats);
+    onError: error => {
       toast.error(error instanceof Error ? error.message : 'Unable to update community membership.');
     },
     onSettled: (_response, _error, slug) => {

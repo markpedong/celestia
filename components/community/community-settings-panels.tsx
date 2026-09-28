@@ -50,7 +50,7 @@ export const CommunityDetailsSettingsForm: FC<{ community: Community }> = ({ com
         <h2 className='mt-2 text-xl font-bold tracking-tight'>Community details</h2>
         <p className='mt-1 text-sm text-muted-foreground'>Tune the public name, description, and accent color.</p>
       </div>
-      <div className='rounded border border-border bg-secondary/50 px-4 py-3 text-sm text-muted-foreground'>
+      <div className='rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground'>
         Community URL: <span className='font-semibold text-foreground'>r/{community.slug}</span>. URLs stay fixed after
         creation.
       </div>
@@ -64,7 +64,7 @@ export const CommunityDetailsSettingsForm: FC<{ community: Community }> = ({ com
         label='Description'
         as='textarea'
         rows={6}
-        className='resize-y bg-secondary/80 leading-6'
+        className='resize-y bg-background leading-6'
         placeholder="Introduce your community. Explain its purpose, the type of content members should post, and any guidelines you'd like everyone to follow."
         error={errors.description && errors.description.message}
         {...register('description')}
@@ -81,12 +81,12 @@ export const CommunityDetailsSettingsForm: FC<{ community: Community }> = ({ com
                 shouldValidate: true,
               })
             }
-            className='size-11 shrink-0 cursor-pointer rounded border border-border bg-secondary/80 p-1'
+            className='size-11 shrink-0 cursor-pointer rounded-lg border border-border bg-background p-1'
             aria-label='Choose community color'
           />
           <Input
             id='hashColor'
-            className='max-w-40 bg-secondary/80 font-mono'
+            className='max-w-40 bg-background font-mono'
             aria-invalid={Boolean(errors.hashColor && (touchedFields.hashColor || isSubmitted))}
             {...register('hashColor')}
           />
@@ -201,32 +201,27 @@ export const CommunityVisualSettingsForm: FC<{ community: Community }> = ({ comm
         <h2 className='mt-2 text-xl font-bold tracking-tight'>Community media</h2>
         <p className='mt-1 text-sm text-muted-foreground'>Upload the profile image and cover photo for r/{community.slug}.</p>
       </div>
-      <div className='overflow-hidden rounded border border-border bg-card shadow-2xl shadow-background/20'>
-        <div className='relative aspect-3/1 overflow-hidden bg-secondary/80'>
+      <div className='overflow-hidden rounded-xl border border-border bg-card'>
+        <div className='relative aspect-3/1 overflow-hidden bg-muted'>
           {coverPreview ? (
             <Image src={coverPreview} alt='Community cover preview' fill unoptimized className='object-cover' />
           ) : (
-            <div className='size-full' style={{ background: `linear-gradient(135deg, ${previewColor}55, transparent)` }} />
+            <div className='size-full' style={{ backgroundColor: previewColor, opacity: 0.12 }} />
           )}
-          <div className='absolute inset-0 bg-[linear-gradient(180deg,transparent_0%,rgba(5,8,20,0.62)_100%)]' />
         </div>
-        <div className='-mt-8 flex items-end gap-3 px-4 pb-4'>
-          <div className='relative size-20 overflow-hidden rounded border-4 border-card bg-secondary shadow-lg'>
+        <div className='flex items-center gap-3 border-t border-border p-3'>
+          <div className='relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-primary/10 text-sm font-semibold text-primary'>
             {avatarPreview ? (
               <Image src={avatarPreview} alt='Community profile preview' fill unoptimized className='object-cover' />
             ) : (
-              <span
-                className='grid size-full place-items-center text-2xl font-black text-primary-foreground'
-                style={{ backgroundColor: previewColor }}
-              >
-                {community.label.slice(0, 1).toUpperCase()}
-              </span>
+              community.label.slice(0, 1).toUpperCase()
             )}
           </div>
-          <div className='min-w-0 pb-1'>
-            <p className='font-mono text-xs uppercase tracking-wide text-muted-foreground'>r/{community.slug}</p>
-            <p className='truncate text-lg font-bold'>{community.label}</p>
+          <div className='min-w-0'>
+            <p className='text-xs font-medium text-muted-foreground'>r/{community.slug}</p>
+            <p className='truncate text-sm font-semibold text-foreground'>{community.label}</p>
           </div>
+          <span aria-label='Selected community color' className='ml-auto size-4 shrink-0 rounded-full border border-border' style={{ backgroundColor: previewColor }} />
         </div>
       </div>
       <div className='grid gap-4 lg:grid-cols-2'>

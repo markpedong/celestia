@@ -22,7 +22,7 @@ const hrefFor = (sort: FeedSort, tag?: string, query?: string, basePath = '/', h
   if (timeRange && timeRange !== 'all' && (sort === 'top' || sort === 'controversial')) params.set('t', timeRange);
   const q = params.toString();
   return q ? `${path}?${q}` : path;
-}
+};
 
 const FeedSortTabs: FC<FeedSortTabsProps> = ({ current, tag, query, basePath = '/', hotPath, timeRange }) => {
   const activeSort = current ?? 'hot';
@@ -35,8 +35,7 @@ const FeedSortTabs: FC<FeedSortTabsProps> = ({ current, tag, query, basePath = '
   ];
 
   return (
-    <div className={styles.root}>
-      <h1 className={styles.heading}>{query ? 'Search results' : tag ? 'Filtered Posts' : 'Community Feed'}</h1>
+    <nav className={styles.root} aria-label='Sort posts'>
       <div className={styles.list}>
         {tabs.map(({ id, label, icon: Icon }) => {
           const active = activeSort === id;
@@ -45,20 +44,20 @@ const FeedSortTabs: FC<FeedSortTabsProps> = ({ current, tag, query, basePath = '
             <Link
               key={id}
               href={hrefFor(id, tag, query, basePath, hotPath, timeRange)}
+              aria-current={active ? 'page' : undefined}
               className={classNames(styles.tab, {
                 [styles.activeTab]: active,
               })}
             >
               <Icon className={classNames(styles.icon, {
                 [styles.activeIcon]: active,
-              })} />
+              })} aria-hidden />
               {label}
-              {active ? <span className={styles.indicator} /> : null}
             </Link>
           );
         })}
       </div>
-    </div>
+    </nav>
   );
 };
 

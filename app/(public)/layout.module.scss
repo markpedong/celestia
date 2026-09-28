@@ -9,7 +9,17 @@
 }
 
 .main {
-  @apply min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-6;
+  @apply min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] pt-5;
+}
+
+@media (min-width: 768px) {
+  .shell {
+    @apply px-6;
+  }
+
+  .main {
+    @apply pt-6;
+  }
 }
 
 @media (min-width: 992px) {
@@ -22,3 +32,8 @@
   }
 }
 
+@media (min-width: 1280px) {
+  .shell {
+    @apply px-8;
+  }
+}

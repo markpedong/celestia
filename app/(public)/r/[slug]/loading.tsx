@@ -5,21 +5,22 @@ const CommunityLoading = () => (
   <ContentWithSidebar sidebar={<CommunitySidebarSkeleton />}>
     <div role='status' aria-live='polite' aria-busy='true'>
       <section className='celestia-card mb-5 overflow-hidden'>
-        <Skeleton height={256} borderRadius={0} />
-        <div className='relative grid gap-5 border-t border-border/70 p-5 pt-16 md:grid-cols-[minmax(0,1fr)_18rem] md:p-6 md:pt-6'>
-          <div className='absolute left-5 -top-14 z-20 size-24 overflow-hidden rounded border-4 border-card bg-card md:left-7 md:-top-20'>
+        <Skeleton height={144} borderRadius={0} />
+        <div className='flex flex-col gap-5 p-4 sm:flex-row sm:items-start sm:p-6'>
+          <div className='size-14 shrink-0 overflow-hidden rounded-xl sm:size-16'>
             <Skeleton height='100%' />
           </div>
-          <div>
+          <div className='min-w-0 flex-1'>
             <Skeleton width={88} height={12} />
-            <Skeleton width='55%' height={36} />
-            <Skeleton className='mt-4' width='80%' />
+            <Skeleton className='mt-2' width='45%' height={30} />
+            <Skeleton className='mt-3' width='80%' />
             <Skeleton width='64%' />
           </div>
-          <div className='grid grid-cols-3 gap-2 md:grid-cols-1'>
-            {[0, 1, 2].map(item => (
-              <Skeleton key={item} height={44} />
-            ))}
+          <Skeleton width={112} height={40} />
+        </div>
+        <div className='border-t border-border px-4 py-3 sm:px-6'>
+          <div className='grid grid-cols-3 divide-x divide-border'>
+            {[0, 1, 2].map(item => <Skeleton key={item} height={32} className='mx-2' />)}
           </div>
         </div>
       </section>
@@ -39,19 +40,12 @@ const CommunityLoading = () => (
 );
 
 const CommunitySidebarSkeleton = () => (
-  <div className='space-y-4'>
-    <section className='celestia-card overflow-hidden'>
-      <Skeleton height={8} borderRadius={0} />
-      <div className='space-y-3 p-4'>
-        <Skeleton width={128} />
-        <Skeleton count={3} />
-      </div>
-    </section>
-    <section className='celestia-card p-4'>
-      <Skeleton width={112} />
-      <Skeleton height={38} />
-      <Skeleton height={38} />
-    </section>
+  <div className='celestia-card space-y-3 p-4' aria-hidden='true'>
+    <Skeleton width={144} />
+    <Skeleton count={3} />
+    <Skeleton className='mt-4' height={36} />
+    <Skeleton height={36} />
+    <Skeleton height={36} />
   </div>
 );
 

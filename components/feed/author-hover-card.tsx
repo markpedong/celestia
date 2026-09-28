@@ -16,7 +16,7 @@ type AuthorHoverCardProps = {
   authorStats?: UserStats;
 };
 
-const actionClassName = 'inline-flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60';
+const actionClassName = 'inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60';
 
 export const AuthorHoverCard: FC<AuthorHoverCardProps> = ({ author, authorStats }) => {
   const authorName = author.displayName ?? author.userName;

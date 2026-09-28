@@ -5,11 +5,11 @@
 }
 
 .heading {
-  @apply mb-3 flex items-center gap-2 text-xs font-semibold text-foreground;
+  @apply mb-3 flex items-center gap-2 text-sm font-semibold text-foreground;
 }
 
 .statusDot {
-  @apply size-1.5 rounded-full bg-success shadow-[0_0_6px] shadow-success/40;
+  @apply size-2 rounded-full bg-success;
 }
 
 .row,
@@ -18,9 +18,9 @@
 }
 
 .avatar {
-  @apply border-2 border-card bg-secondary shadow-sm;
+  @apply border-2 border-card bg-secondary;
 }
 
 .label {
-  @apply ml-3 text-xs text-muted-foreground;
+  @apply ml-3 text-sm text-muted-foreground;
 }

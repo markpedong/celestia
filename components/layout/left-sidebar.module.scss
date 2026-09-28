@@ -1,7 +1,8 @@
 @reference "../../app/globals.css";
 
 .sidebar {
-  @apply fixed left-0 top-14 z-[60] flex h-[calc(100vh-3.5rem)] w-72 max-w-[calc(100vw-2rem)] shrink-0 -translate-x-full flex-col border-r border-border/80 bg-sidebar shadow-2xl transition-transform duration-200;
+  @apply fixed left-0 top-14 z-[60] flex h-[calc(100dvh-3.5rem)] w-72 max-w-[calc(100vw-2rem)] shrink-0 -translate-x-full flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-150;
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--foreground) 14%, transparent);
 }
 
 .sidebarOpen {
@@ -9,7 +10,7 @@
 }
 
 .backdrop {
-  @apply fixed inset-x-0 bottom-0 top-14 z-[55] hidden bg-background/60 backdrop-blur-sm;
+  @apply fixed inset-x-0 bottom-0 top-14 z-[55] hidden bg-foreground/15;
 }
 
 .backdropOpen {
@@ -17,7 +18,7 @@
 }
 
 .mobileHeader {
-  @apply flex h-12 shrink-0 items-center justify-between border-b border-border/80 px-4;
+  @apply flex h-14 shrink-0 items-center justify-between border-b border-sidebar-border px-4;
 }
 
 .mobileTitle {
@@ -25,7 +26,7 @@
 }
 
 .closeButton {
-  @apply grid size-8 place-items-center rounded border border-border bg-secondary/70 text-muted-foreground transition hover:bg-muted hover:text-foreground;
+  @apply grid size-10 place-items-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground;
 }
 
 .closeButton svg {
@@ -33,15 +34,15 @@
 }
 
 .nav {
-  @apply space-y-1 p-4;
+  @apply space-y-0.5 p-3;
 }
 
 .link {
-  @apply flex items-center gap-3 rounded px-3 py-2.5 text-sm font-medium text-muted-foreground;
+  @apply flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors;
 }
 
 .activeLink {
-  @apply bg-primary/12 text-primary ring-1 ring-primary/20;
+  @apply bg-sidebar-accent text-sidebar-accent-foreground;
 }
 
 .icon {
@@ -49,36 +50,36 @@
 }
 
 .activeIcon {
-  @apply text-primary drop-shadow-[0_0_5px_var(--primary)];
+  @apply text-primary;
 }
 
 .indicator {
-  @apply ml-auto h-3.5 w-1 rounded-full bg-primary shadow-[0_0_8px] shadow-primary/40;
+  display: none;
 }
 
 .tags {
-  @apply mt-4 px-4;
+  @apply mt-3 border-t border-sidebar-border px-4 pt-4;
 }
 
 .tagsLabel {
-  @apply mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground;
+  @apply mb-3 flex items-center gap-2 text-sm font-semibold text-foreground;
 }
 
 .tagsIcon {
-  @apply size-3;
+  @apply size-4;
 }
 
 .cta {
-  @apply mt-8 px-4;
+  @apply mt-6 px-4;
 }
 
 .version {
-  @apply mt-auto px-7 pt-8 pb-4 font-mono text-[10px] leading-relaxed text-muted-foreground/50;
+  @apply mt-auto px-7 pt-8 pb-4 text-xs leading-relaxed text-muted-foreground;
 }
 
 @media (min-width: 992px) {
   .sidebar {
-    @apply sticky top-14 z-auto h-[calc(100vh-3.5rem)] w-56 translate-x-0 bg-sidebar/50 shadow-none;
+    @apply sticky top-14 z-auto h-[calc(100dvh-3.5rem)] w-56 translate-x-0 border-r border-sidebar-border bg-sidebar shadow-none;
   }
 
   .backdrop,

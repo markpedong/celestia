@@ -30,10 +30,10 @@ const SavedPage = async () => {
   ]);
 
   return (
-    <main className='mx-auto w-full max-w-4xl space-y-5 px-4 py-6 md:py-10'>
+    <section className='mx-auto w-full max-w-4xl space-y-5 px-4 py-6 md:py-10'>
       <header>
         <p className='celestia-panel-label'><Bookmark className='size-3' /> Library</p>
-        <h1 className='mt-2 text-3xl font-black tracking-tight'>Saved content</h1>
+        <h1 className='mt-2 text-3xl font-semibold tracking-tight'>Saved content</h1>
         <p className='mt-2 text-sm text-muted-foreground'>Posts and comments you saved for later.</p>
       </header>
       {rows.length ? (
@@ -53,10 +53,10 @@ const SavedPage = async () => {
           <h2 className='mb-3 flex items-center gap-2 text-sm font-semibold'><MessageSquare className='size-4' /> Comments</h2>
           <div className='space-y-2'>
             {comments.map(comment => (
-              <Link key={comment.id} href={`/post/${comment.postID}#comment-${comment.id}`} className='block rounded border border-border bg-muted/30 p-3 celestia-hover-surface'>
+              <Link key={comment.id} href={`/post/${comment.postID}#comment-${comment.id}`} className='block rounded-lg border border-border bg-muted/30 p-3 celestia-hover-surface'>
                 <p className='truncate text-xs font-semibold text-primary'>{comment.postTitle}</p>
                 <p className='mt-1 line-clamp-3 text-sm leading-6'>{comment.body}</p>
-                <p className='mt-2 font-mono text-[11px] text-muted-foreground'>{formatTimeAgo(comment.createdAt)}</p>
+                <p className='mt-2 text-xs text-muted-foreground'>{formatTimeAgo(comment.createdAt)}</p>
               </Link>
             ))}
           </div>
@@ -65,7 +65,7 @@ const SavedPage = async () => {
       {!rows.length && !comments.length ? (
         <EmptyState icon={Bookmark} title='Nothing saved yet' description='Use Save on a post or comment to add it here.' />
       ) : null}
-    </main>
+    </section>
   );
 };
 

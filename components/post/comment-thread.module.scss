@@ -1,15 +1,15 @@
 @reference "../../app/globals.css";
 
 .list {
-  @apply space-y-3;
+  @apply space-y-4;
 }
 
 .toolbar {
-  @apply mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
+  @apply mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
 }
 
 .sortButton {
-  @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded bg-secondary/70 px-3 text-sm font-medium text-card-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  @apply inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 
 .sortLabel {
@@ -29,7 +29,7 @@
 }
 
 .sortItem {
-  @apply gap-2 py-2;
+  @apply min-h-10 gap-2 py-2;
 }
 
 .searchBox {
@@ -41,5 +41,5 @@
 }
 
 .searchInput {
-  @apply h-9 rounded-full border-border/70 bg-secondary/70 pr-3 pl-9 text-sm;
+  @apply h-10 rounded-lg border-border bg-background pr-3 pl-9 text-sm;
 }

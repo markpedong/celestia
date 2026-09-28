@@ -1,7 +1,7 @@
 @reference "../../app/globals.css";
 
 .row {
-  @apply flex w-full items-center gap-4 rounded-lg px-3 py-3 text-left transition-colors hover:bg-muted/70 focus-visible:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50;
+  @apply flex min-h-11 w-full items-center gap-4 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50;
 }
 
 .content {
@@ -9,13 +9,13 @@
 }
 
 .title {
-  @apply block text-sm font-medium text-foreground;
+  @apply block text-sm font-semibold text-foreground;
 }
 
 .description {
-  @apply mt-0.5 block truncate text-sm text-muted-foreground;
+  @apply mt-0.5 block text-sm leading-5 text-muted-foreground;
 }
 
 .icon {
-  @apply size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5;
+  @apply size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground group-focus-visible:text-foreground;
 }

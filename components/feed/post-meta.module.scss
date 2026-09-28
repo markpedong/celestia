@@ -17,7 +17,7 @@
 }
 
 .avatarFallback {
-  @apply grid size-5 place-items-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary;
+  @apply grid size-6 place-items-center rounded-full bg-primary/15 text-xs font-semibold text-primary;
 }
 
 .deletedAuthor {
@@ -33,7 +33,7 @@
 }
 
 .timestamp {
-  @apply flex items-center gap-1 font-mono text-[11px] text-muted-foreground/80;
+  @apply flex items-center gap-1 text-xs text-muted-foreground/80;
 }
 
 .timestampIcon {
@@ -49,5 +49,5 @@
 }
 
 .compactTag {
-  @apply text-[11px];
+  @apply text-xs;
 }

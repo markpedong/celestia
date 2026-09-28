@@ -18,7 +18,7 @@ import {
 } from '@/lib/db/user.queries';
 import type { CommentsListProps, FeedPostRow, UserCommentActivity, UserPageProps } from '@/lib/types';
 import { formatCount, formatTimeAgo } from '@/lib/utils';
-import { ArrowBigDown, ArrowBigUp, AtSign, FileText, MessageSquare, Radio } from 'lucide-react';
+import { ArrowBigDown, ArrowBigUp, AtSign, FileText, MessageSquare } from 'lucide-react';
 import uniq from 'lodash/uniq';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -206,8 +206,8 @@ const UserPage = async ({ params }: UserPageProps) => {
         />
       }
     >
-      <section className='celestia-card relative mb-5'>
-        <div className='relative min-h-52 overflow-hidden bg-[linear-gradient(135deg,var(--primary),var(--accent))] md:min-h-64'>
+      <section className='celestia-card mb-5 overflow-hidden'>
+        <div className='relative h-28 overflow-hidden border-b border-border bg-primary/5 sm:h-36'>
           {profile.coverUrl ? (
             <Image
               src={profile.coverUrl}
@@ -219,45 +219,33 @@ const UserPage = async ({ params }: UserPageProps) => {
               loading='eager'
             />
           ) : null}
-          <div className='absolute inset-0 bg-[linear-gradient(180deg,rgba(5,8,20,0.08)_0%,rgba(5,8,20,0.78)_100%)]' />
-          <div className='absolute inset-x-0 bottom-0 min-w-0 p-5 text-white md:p-7'>
-            <p className='celestia-panel-label mb-2 text-white/70'>
-              <Radio className='size-3' /> Profile signal
-            </p>
-            <h1 className='truncate text-3xl font-black tracking-tight md:text-5xl'>
-              {profile.displayName || profile.userName}
-            </h1>
-            <p className='mt-1 font-mono text-sm text-white/75'>u/{profile.userName}</p>
-          </div>
         </div>
-        <div className='relative grid gap-5 border-t border-border/70 p-5 pt-16 md:p-6 md:pt-6'>
-          <div className='absolute right-5 -top-16 z-20 size-24 overflow-hidden rounded-2xl border-4 border-card bg-card shadow-2xl ring-1 ring-white/10 md:right-7 md:-top-28 md:size-32'>
+        <div className='flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-6'>
+          <div className='relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-primary/10 text-2xl font-semibold text-primary sm:size-20'>
             {profile.avatarUrl ? (
               <Image
-                src={profile.avatarUrl ?? ''}
+                src={profile.avatarUrl}
                 alt={`${profile.displayName || profile.userName} profile picture`}
-                width={128}
-                height={128}
-                className='size-full object-cover'
+                fill
+                sizes='80px'
+                className='object-cover'
                 unoptimized
               />
             ) : (
-              <span className='grid size-full place-items-center bg-primary/15 text-3xl font-black text-primary md:text-5xl'>
-                {(profile.displayName || profile.userName).slice(0, 1).toUpperCase()}
-              </span>
+              (profile.displayName || profile.userName).slice(0, 1).toUpperCase()
             )}
           </div>
-          <div className='min-w-0'>
-            {profile.bio ? (
-              <p className='max-w-2xl whitespace-pre-wrap text-sm leading-6 text-card-foreground'>{profile.bio}</p>
-            ) : (
-              <p className='text-sm leading-6 text-muted-foreground wrap-break-word'>
-                This profile has not added a bio yet.
-              </p>
-            )}
+          <div className='min-w-0 flex-1'>
+            <h1 className='break-words text-2xl font-semibold tracking-tight text-foreground sm:text-3xl'>
+              {profile.displayName || profile.userName}
+            </h1>
+            <p className='mt-1 text-sm text-muted-foreground'>u/{profile.userName}</p>
+            <p className='mt-4 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-muted-foreground'>
+              {profile.bio || 'This profile has not added a bio yet.'}
+            </p>
           </div>
         </div>
-        <div className='px-5 pb-5 md:px-6 md:pb-6'>
+        <div className='border-t border-border px-4 py-3 sm:px-6'>
           <StatGrid
             stats={[
               { label: 'Post karma', value: formatCount(stats.karma) },
@@ -283,44 +271,35 @@ const ProfileSidebar = ({
   contributions: number;
   joinedAt?: string;
 }) => (
-  <div className='space-y-4'>
-    <section className='celestia-card overflow-hidden'>
-      <div className='h-1.5 bg-[linear-gradient(90deg,var(--primary),var(--accent))]' />
-      <div className='p-4'>
-        <div className='mb-4'>
-          <div className='min-w-0'>
-            <h2 className='truncate text-lg font-bold leading-6 tracking-tight text-card-foreground'>
-              {profile.displayName || profile.userName}
-            </h2>
-            <p className='truncate font-mono text-xs text-muted-foreground'>u/{profile.userName}</p>
-          </div>
-        </div>
+  <section className='celestia-card space-y-4 p-4'>
+    <div className='min-w-0'>
+      <h2 className='truncate text-base font-semibold tracking-tight text-foreground'>
+        {profile.displayName || profile.userName}
+      </h2>
+      <p className='truncate text-sm text-muted-foreground'>u/{profile.userName}</p>
+    </div>
 
-        <div className='space-y-4'>
-          <ClientProfileControls profile={profile} />
+    <ClientProfileControls profile={profile} />
 
-          <div className='grid grid-cols-2 gap-2'>
-            <div className='rounded border border-border bg-muted/30 p-3'>
-              <div className='font-mono text-base font-bold leading-5 text-card-foreground'>{formatCount(karma)}</div>
-              <div className='mt-1 text-xs leading-4 text-muted-foreground'>Karma</div>
-            </div>
-            <div className='rounded border border-border bg-muted/30 p-3'>
-              <div className='font-mono text-base font-bold leading-5 text-card-foreground'>{formatCount(contributions)}</div>
-              <div className='mt-1 text-xs leading-4 text-muted-foreground'>Contributions</div>
-            </div>
-            {joinedAt ? (
-              <div className='col-span-2 rounded border border-border bg-muted/30 p-3'>
-                <div className='font-mono text-base font-bold leading-5 text-card-foreground'>{formatTimeAgo(joinedAt)}</div>
-                <div className='mt-1 text-xs leading-4 text-muted-foreground'>Celestia Age</div>
-              </div>
-            ) : null}
-          </div>
-        </div>
+    <dl className='space-y-1 border-t border-border pt-3 text-sm'>
+      <div className='celestia-stat-row'>
+        <dt className='text-muted-foreground'>Karma</dt>
+        <dd className='font-medium text-foreground'>{formatCount(karma)}</dd>
       </div>
-    </section>
+      <div className='celestia-stat-row'>
+        <dt className='text-muted-foreground'>Contributions</dt>
+        <dd className='font-medium text-foreground'>{formatCount(contributions)}</dd>
+      </div>
+      {joinedAt ? (
+        <div className='celestia-stat-row'>
+          <dt className='text-muted-foreground'>Joined</dt>
+          <dd className='font-medium text-foreground'>{formatTimeAgo(joinedAt)}</dd>
+        </div>
+      ) : null}
+    </dl>
 
     <ProfileManagedCommunities profileID={profile.id} />
-  </div>
+  </section>
 );
 
 const ProfileEmpty = ({ icon, title, description }: { icon: typeof AtSign; title: string; description: string }) => (

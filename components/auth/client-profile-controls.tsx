@@ -29,11 +29,11 @@ export const ClientProfileControls = ({ profile, className }: { profile: User; c
           kind='followed'
           targetType='user'
           targetID={profile.id}
-          className='inline-flex h-9 items-center justify-center gap-2 rounded-full bg-primary px-3 text-sm font-semibold text-primary-foreground'
+          className='inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground'
         />
         <Button
           asChild
-          className='h-9 rounded-full border-0 bg-secondary px-3 text-sm font-semibold text-secondary-foreground hover:bg-muted'
+          className='min-h-10 rounded-lg border-0 bg-secondary px-3 text-sm font-semibold text-secondary-foreground hover:bg-muted'
         >
           <Link href='/auth/sign-in'>
             <MessageCircleMore />
@@ -62,7 +62,7 @@ export const ClientProfileControls = ({ profile, className }: { profile: User; c
       <ReportButton
         targetType='user'
         targetID={profile.id}
-        className='col-span-2 inline-flex h-8 items-center justify-center gap-2 rounded-full text-xs text-muted-foreground hover:bg-muted'
+        className='col-span-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg text-sm text-muted-foreground hover:bg-muted'
       />
     </div>
   );

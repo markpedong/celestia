@@ -77,6 +77,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
       <body className='celestia-app-shell min-h-full flex flex-col bg-background text-foreground'>
         <ThemeProvider>
           <QueryProvider>
+            <a className='skip-link' href='#main-content'>Skip to content</a>
             {children}
             <ToasterDynamic />
           </QueryProvider>

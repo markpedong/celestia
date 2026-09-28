@@ -61,7 +61,8 @@ const CommunityFeed = () => {
 
   return (
     <section>
-      <div className='mb-4 flex items-center border-b border-border/80'>
+      <nav className='mb-4 max-w-full overflow-hidden border-b border-border' aria-label='Sort community posts'>
+        <div className='flex max-w-full gap-1 overflow-x-auto overscroll-x-contain'>
         {sortTabs.map(({ id, label, icon: Icon }) => {
           const active = sort === id;
           return (
@@ -71,15 +72,13 @@ const CommunityFeed = () => {
               onClick={() => setSort(id)}
               aria-pressed={active}
               className={cn(
-                'relative inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold transition-colors',
+                'relative inline-flex min-h-10 shrink-0 items-center gap-2 rounded-t-md px-3 text-sm font-medium transition-colors hover:bg-muted/60',
                 active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
               )}
             >
               <Icon className={cn('size-3.5', active ? 'text-primary' : 'text-muted-foreground')} />
               {label}
-              {active ? (
-                <span className='absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary shadow-[0_0_8px] shadow-primary/40' />
-              ) : null}
+              {active ? <span className='absolute inset-x-3 bottom-0 h-0.5 bg-primary' /> : null}
             </button>
           );
         })}
@@ -88,7 +87,8 @@ const CommunityFeed = () => {
             Refreshing posts
           </span>
         ) : null}
-      </div>
+        </div>
+      </nav>
       {isLoading ? <CommunityFeedLoader /> : null}
       {!isLoading && error ? (
         <div className='celestia-card flex flex-col items-center gap-3 p-8 text-center'>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState, type FC } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import classNames from 'classnames';
 import type { ProfileActivityTab, ProfileActivityTabsProps } from '@/lib/types';
 import styles from './profile-activity-tabs.module.scss';
@@ -17,6 +17,7 @@ const tabs: { id: ProfileActivityTab; label: string }[] = [
 export const ProfileActivityTabs: FC<ProfileActivityTabsProps> = ({ children }) => {
   const [activeTab, setActiveTab] = useState<ProfileActivityTab>('overview');
   const [direction, setDirection] = useState(1);
+  const reducedMotion = useReducedMotion();
   const tabRefs = useRef<Partial<Record<ProfileActivityTab, HTMLButtonElement>>>({});
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
   const activeIndex = tabs.findIndex(tab => tab.id === activeTab);
@@ -68,15 +69,15 @@ export const ProfileActivityTabs: FC<ProfileActivityTabsProps> = ({ children }) 
           <motion.div
             key={activeTab}
             custom={direction}
-            initial='enter'
+            initial={reducedMotion ? false : 'enter'}
             animate='center'
             exit='exit'
             variants={{
-              enter: (travelDirection: number) => ({ opacity: 0, x: travelDirection * 24 }),
+              enter: (travelDirection: number) => ({ opacity: 0, x: reducedMotion ? 0 : travelDirection * 8 }),
               center: { opacity: 1, x: 0 },
-              exit: (travelDirection: number) => ({ opacity: 0, x: travelDirection * -24 }),
+              exit: (travelDirection: number) => ({ opacity: 0, x: reducedMotion ? 0 : travelDirection * -8 }),
             }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: reducedMotion ? 0 : 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
             {children[activeIndex]}
           </motion.div>

@@ -7,7 +7,7 @@ import type { FeedSort, FeedTimeRange, SearchParams } from '@/lib/types';
 import { listCommunity, tagsPostCounts } from '@/lib/db/community.queries';
 import { listPostSorted } from '@/lib/db/post.queries';
 import { batchUserStatsForIDs, getUserByID } from '@/lib/db/user.queries';
-import { FileQuestion, Radio } from 'lucide-react';
+import { FileQuestion } from 'lucide-react';
 import uniq from 'lodash/uniq';
 import { getCurrentUserID } from '@/lib/auth';
 import { FeedTimeFilter } from './feed-time-filter';
@@ -29,7 +29,7 @@ const HomeFeed = async ({ searchParams, sort, hotPath }: HomeFeedProps) => {
 
   const [rows, tags, tagCounts] = await Promise.all([
     listPostSorted(sort, tagFilter, viewerID, cleanedSearchQuery, timeRange),
-    listCommunity(),
+    listCommunity(viewerID ?? undefined),
     tagsPostCounts(),
   ]);
 
@@ -49,21 +49,30 @@ const HomeFeed = async ({ searchParams, sort, hotPath }: HomeFeedProps) => {
 
   return (
     <div className='flex w-full min-w-0 gap-6'>
-      <main className='w-full min-w-0 flex-1'>
-        <section className='celestia-card mb-4 overflow-hidden p-4 md:p-5'>
-          <p className='celestia-panel-label mb-1'>
-            <Radio className='size-3' /> Home signal
-          </p>
-          <h1 className='text-xl font-black tracking-tight md:text-2xl'>
-            {tagFilter ? `r/${tagFilter}` : hasSearch ? 'Search results' : 'All communities'}
+      <section aria-label='Home feed' className='w-full min-w-0 flex-1'>
+        <header className='mb-4'>
+          <h1 className='mb-4 text-2xl font-semibold tracking-tight text-foreground md:text-[1.75rem]'>
+            {tagFilter
+              ? `r/${tagFilter}`
+              : hasSearch
+                ? 'Search results'
+                : hotPath === '/explore'
+                  ? 'Explore'
+                  : sort === 'new'
+                    ? 'New posts'
+                    : sort === 'top'
+                      ? 'Top posts'
+                      : sort === 'rising'
+                        ? 'Rising posts'
+                        : sort === 'controversial'
+                          ? 'Controversial posts'
+                          : 'Home'}
           </h1>
-          <div className='mt-4'>
-            <FeedSortTabs current={sort} tag={tagFilter} query={cleanedSearchQuery} hotPath={hotPath} timeRange={timeRange} />
-            {sort === 'top' || sort === 'controversial' ? (
-              <FeedTimeFilter sort={sort} current={timeRange} tag={tagFilter} query={cleanedSearchQuery} />
-            ) : null}
-          </div>
-        </section>
+          <FeedSortTabs current={sort} tag={tagFilter} query={cleanedSearchQuery} hotPath={hotPath} timeRange={timeRange} />
+          {sort === 'top' || sort === 'controversial' ? (
+            <FeedTimeFilter sort={sort} current={timeRange} tag={tagFilter} query={cleanedSearchQuery} />
+          ) : null}
+        </header>
 
         {hasSearch && (
           <div className='mb-4 rounded border border-border/80 bg-secondary/45 px-4 py-3 text-sm text-muted-foreground'>
@@ -83,7 +92,7 @@ const HomeFeed = async ({ searchParams, sort, hotPath }: HomeFeedProps) => {
             />
           )}
         </div>
-      </main>
+      </section>
 
       <aside className='sticky top-14 hidden h-[calc(100vh-3.5rem)] w-72 shrink-0 space-y-6 overflow-y-auto xl:block'>
         <RightTrending items={trendingToday} communities={communities} />

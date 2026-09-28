@@ -19,8 +19,8 @@ const GlobalError = ({ error, reset }: GlobalErrorProps) => {
   return (
     <html lang='en'>
       <body className='celestia-app-shell min-h-full flex flex-col bg-background text-foreground'>
-        <main className='flex min-h-dvh flex-1 flex-col items-center justify-center px-4 py-10'>
-          <div className='w-full max-w-md rounded-2xl border border-border bg-background/72 p-8 shadow-xl backdrop-blur-md'>
+        <main id='main-content' tabIndex={-1} className='flex min-h-dvh flex-1 flex-col items-center justify-center px-4 py-10'>
+          <div className='celestia-card w-full max-w-md p-6 sm:p-8'>
             <div className='flex flex-col items-center gap-4 text-center'>
               <div className='grid size-14 place-items-center rounded-full bg-destructive/15 text-destructive'>
                 <AlertTriangle className='size-7' />

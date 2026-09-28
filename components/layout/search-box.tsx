@@ -4,7 +4,7 @@ import type { FC } from 'react';
 import type { SearchBoxProps, SearchSectionProps, SearchSuggestionsResponse } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
-import { Clock, Hash, Search, TrendingUp, X, Zap } from 'lucide-react';
+import { Clock, Hash, Search, Star, TrendingUp, X } from 'lucide-react';
 import Link from 'next/link';
 import uniq from 'lodash/uniq';
 import { usePathname, useRouter } from 'next/navigation';
@@ -150,17 +150,17 @@ const SearchBox: FC<SearchBoxProps> = ({ trending, communities }) => {
         onSubmit={handleSubmit}
         aria-busy={isNavigating}
         className={cn(
-          'group/search flex h-10 items-center overflow-hidden rounded-[22px] border bg-secondary/80 text-sm transition-colors',
-          isOpen ? 'border-accent shadow-[0_0_0_1px_var(--accent)]' : 'border-border/80 hover:border-border'
+          'group/search flex h-10 items-center overflow-hidden rounded-lg border bg-background text-sm transition-colors',
+          isOpen ? 'border-ring ring-2 ring-ring/20' : 'border-border hover:border-foreground/40'
         )}
       >
         <button
           type='button'
           onClick={() => router.push('/')}
-          className='grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground'
+          className='grid size-10 shrink-0 place-items-center text-primary transition-colors hover:bg-muted'
           aria-label='Go home'
         >
-          <Zap className='size-4 fill-current' />
+          <Star className='size-4 fill-current' />
         </button>
         <input
           ref={inputRef}
@@ -175,7 +175,7 @@ const SearchBox: FC<SearchBoxProps> = ({ trending, communities }) => {
           <button
             type='button'
             onClick={clearQuery}
-            className='grid size-9 shrink-0 place-items-center text-muted-foreground transition-colors hover:text-foreground'
+            className='grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
             aria-label='Clear search'
           >
             <X className='size-4' />
@@ -190,7 +190,7 @@ const SearchBox: FC<SearchBoxProps> = ({ trending, communities }) => {
           side='bottom'
           sideOffset={6}
           onOpenAutoFocus={event => event.preventDefault()}
-          className='z-50 w-(--radix-popover-trigger-width) overflow-hidden rounded-b-[24px] rounded-t-md border border-border/90 bg-popover py-3 text-sm text-popover-foreground shadow-2xl shadow-foreground/10'
+          className='z-50 w-(--radix-popover-trigger-width) overflow-hidden rounded-lg border border-border bg-popover py-1 text-sm text-popover-foreground shadow-lg shadow-foreground/10'
         >
           {!trimmedQuery ? (
             <div className='max-h-[min(72vh,720px)] overflow-y-auto'>

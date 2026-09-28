@@ -5,15 +5,15 @@
 }
 
 .nav {
-  @apply relative flex overflow-x-auto border-b border-border/80 bg-muted/20 px-2 text-sm font-semibold;
+  @apply relative flex min-h-12 overflow-x-auto border-b border-border bg-background px-2 text-sm font-medium;
 }
 
 .tab {
-  @apply relative inline-flex h-12 shrink-0 items-center gap-2 px-3 text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset md:px-4;
+  @apply relative inline-flex min-h-12 shrink-0 items-center gap-2 px-3 text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:px-4;
 }
 
 .activeTab {
-  @apply text-primary;
+  @apply text-foreground;
 }
 
 .icon {
@@ -21,11 +21,11 @@
 }
 
 .count {
-  @apply rounded bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground;
+  @apply rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground;
 }
 
 .indicator {
-  @apply pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary transition-[transform,width] duration-200 ease-out;
+  @apply pointer-events-none absolute bottom-0 left-0 h-0.5 bg-primary transition-[transform,width] duration-150 ease-out;
 }
 
 .panel {

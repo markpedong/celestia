@@ -5,7 +5,7 @@
 }
 
 .voteRail {
-  @apply flex min-w-[50px] flex-col items-center justify-start border-r border-border/60 px-2.5 py-4;
+  @apply flex min-w-[50px] flex-col items-center justify-start border-r border-border px-2.5 py-4;
 }
 
 .body {
@@ -21,25 +21,17 @@
 }
 
 .title {
-  @apply text-[15px] font-bold leading-snug text-foreground transition-colors hover:text-primary md:text-base;
+  @apply text-[15px] font-semibold leading-snug text-foreground transition-colors hover:text-primary md:text-base;
 }
 
 .excerpt {
   @apply mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground;
 }
 
-.empty {
-  @apply mt-4 rounded border border-dashed border-border/70 bg-muted/25 px-3 py-2 text-xs text-muted-foreground;
-}
-
-.emptyIcon {
-  @apply mr-1.5 inline size-3.5 text-primary;
-}
-
 .actions {
-  @apply mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground;
+  @apply mt-3 flex items-center gap-2 text-sm font-medium text-muted-foreground;
 }
 
 .action {
-  @apply inline-flex items-center gap-1.5 rounded px-2 py-1 transition-colors;
+  @apply inline-flex min-h-10 items-center gap-1.5 rounded-md px-2.5 py-1.5 transition-colors;
 }

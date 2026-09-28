@@ -1,7 +1,7 @@
 'use client';
 
 import { type FC } from 'react';
-import { Menu, Plus, Zap } from 'lucide-react';
+import { Menu, Plus, Star } from 'lucide-react';
 import Link from 'next/link';
 import classNames from 'classnames';
 import { buttonVariants } from '../ui/button';
@@ -31,7 +31,7 @@ const Navbar: FC<NavbarProps> = ({ trending, communities }) => {
 
         <Link href='/' className={classNames('group', styles.brand)}>
           <span className={classNames('celestia-brand-mark', styles.mark)}>
-            <Zap className={styles.brandIcon} aria-hidden />
+            <Star className={styles.brandIcon} aria-hidden />
           </span>
           <span className={styles.name}>Celestia</span>
         </Link>

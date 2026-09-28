@@ -22,7 +22,7 @@ export const FeedTimeFilter = ({
   tag?: string;
   query?: string;
 }) => (
-  <nav className='mt-3 flex flex-wrap gap-1' aria-label='Feed time range'>
+  <nav className='mt-2 flex max-w-full gap-1 overflow-x-auto overscroll-x-contain pb-1' aria-label='Feed time range'>
     {ranges.map(range => {
       const params = new URLSearchParams();
       if (range.id !== 'all') params.set('t', range.id);
@@ -35,8 +35,8 @@ export const FeedTimeFilter = ({
           href={href}
           aria-current={current === range.id ? 'page' : undefined}
           className={cn(
-            'rounded-full px-3 py-1 text-xs font-medium transition',
-            current === range.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+            'flex min-h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium transition-colors',
+            current === range.id ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
           )}
         >
           {range.label}

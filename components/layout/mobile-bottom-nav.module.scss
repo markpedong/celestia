@@ -1,7 +1,7 @@
 @reference "../../app/globals.css";
 
 .nav {
-  @apply fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl lg:hidden;
+  @apply fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden;
 }
 
 .grid {
@@ -17,7 +17,7 @@
 }
 
 .item {
-  @apply relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground;
+  @apply relative flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground;
 }
 
 .activeItem {
@@ -29,7 +29,7 @@
 }
 
 .activeIcon {
-  @apply drop-shadow-[0_0_6px_var(--primary)];
+  @apply text-primary;
 }
 
 .label {
@@ -37,5 +37,5 @@
 }
 
 .indicator {
-  @apply absolute bottom-0 h-0.5 w-5 rounded-full bg-primary;
+  @apply absolute bottom-0 h-0.5 w-5 bg-primary;
 }

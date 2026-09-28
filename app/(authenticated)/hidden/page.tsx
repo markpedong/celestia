@@ -23,10 +23,10 @@ const HiddenPage = async () => {
   ]);
 
   return (
-    <main className='mx-auto w-full max-w-4xl space-y-5 px-4 py-6 md:py-10'>
+    <section className='mx-auto w-full max-w-4xl space-y-5 px-4 py-6 md:py-10'>
       <header>
         <p className='celestia-panel-label'><EyeOff className='size-3' /> Preferences</p>
-        <h1 className='mt-2 text-3xl font-black tracking-tight'>Hidden posts</h1>
+        <h1 className='mt-2 text-3xl font-semibold tracking-tight'>Hidden posts</h1>
         <p className='mt-2 text-sm text-muted-foreground'>Hidden posts stay out of your main feeds. Open one to unhide it.</p>
       </header>
       {rows.length ? (
@@ -40,7 +40,7 @@ const HiddenPage = async () => {
       ) : (
         <EmptyState icon={EyeOff} title='No hidden posts' description='Posts you hide will appear here.' />
       )}
-    </main>
+    </section>
   );
 };
 

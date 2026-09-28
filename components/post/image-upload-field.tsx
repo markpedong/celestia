@@ -148,7 +148,7 @@ export const ImageUploadField: FC<ImageUploadFieldProps> = ({
                   <ZoomIn className='size-5' />
                 </span>
               </button>
-              <button type='button' onClick={() => removeImage(index)} className='absolute top-2 right-2 z-10 rounded-full bg-background/90 p-1 text-foreground shadow-sm transition-colors hover:bg-destructive hover:text-destructive-foreground' aria-label={`Remove image ${index + 1}`}>
+              <button type='button' onClick={() => removeImage(index)} className='absolute top-2 right-2 z-10 grid size-10 place-items-center rounded-full border border-border bg-background/95 text-foreground transition-colors hover:bg-destructive hover:text-destructive-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring' aria-label={`Remove image ${index + 1}`}>
                 <X className='size-4' />
               </button>
             </div>
@@ -163,7 +163,7 @@ export const ImageUploadField: FC<ImageUploadFieldProps> = ({
             inputRef.current?.click();
           }}
           disabled={uploadImages.isPending || (multiple && items.length >= MAX_POST_IMAGES)}
-          className='flex min-w-0 flex-1 items-center justify-center gap-2 rounded border border-dashed border-border bg-secondary/60 px-3 py-3 text-sm text-muted-foreground celestia-hover-surface'
+          className='flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-muted/60 px-3 py-3 text-sm text-muted-foreground celestia-hover-surface'
         >
           <ImagePlus className='size-4 text-primary' />
           <span className='truncate'>
@@ -182,7 +182,7 @@ export const ImageUploadField: FC<ImageUploadFieldProps> = ({
           <button
             type='button'
             onClick={clearImages}
-            className='inline-flex size-11 shrink-0 items-center justify-center rounded border border-border bg-background text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive'
+            className='inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive'
             aria-label='Remove selected images'
           >
             <X className='size-4' />

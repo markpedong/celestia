@@ -1,17 +1,17 @@
 @reference "../../app/globals.css";
 
 .grid {
-  @apply grid grid-cols-3 gap-2 text-sm;
+  @apply grid grid-cols-3 divide-x divide-border text-sm;
 }
 
 .item {
-  @apply rounded border border-border bg-muted/35 px-3 py-3 shadow-inner shadow-background/20;
+  @apply min-w-0 px-2 py-3 first:pl-0 last:pr-0 md:px-4;
 }
 
 .value {
-  @apply font-mono text-base font-bold text-foreground;
+  @apply font-sans text-base font-semibold tabular-nums text-foreground md:text-lg;
 }
 
 .label {
-  @apply mt-0.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground;
+  @apply mt-1 text-xs font-medium leading-4 text-muted-foreground;
 }

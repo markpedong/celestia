@@ -17,7 +17,7 @@ const PublicLayout = async ({ children }: MainLayoutProps) => {
         <Suspense fallback={<aside className={styles.sidebarFallback} />}>
           <LeftSidebar tags={tagCounts} communityLabel='Communities' />
         </Suspense>
-        <main className={styles.main}>
+        <main id='main-content' tabIndex={-1} className={styles.main}>
           {children}
         </main>
       </div>

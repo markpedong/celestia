@@ -4,27 +4,29 @@ import Skeleton from 'react-loading-skeleton';
 const UserProfileLoading = () => (
   <ContentWithSidebar sidebar={<ProfileSidebarSkeleton />}>
     <div role='status' aria-live='polite' aria-busy='true'>
-      <section className='celestia-card relative mb-5 overflow-hidden'>
-        <Skeleton height={256} borderRadius={0} />
-        <div className='relative grid gap-5 border-t border-border/70 p-5 pt-16 md:p-6 md:pt-6'>
-          <div className='absolute right-5 -top-16 z-20 size-24 overflow-hidden rounded-2xl border-4 border-card bg-card md:right-7 md:-top-28 md:size-32'>
+      <section className='celestia-card mb-5 overflow-hidden'>
+        <Skeleton height={144} borderRadius={0} />
+        <div className='flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-start sm:p-6'>
+          <div className='size-16 shrink-0 overflow-hidden rounded-xl sm:size-20'>
             <Skeleton height='100%' />
           </div>
-          <div>
-            <Skeleton width='65%' />
-            <Skeleton width='45%' />
+          <div className='min-w-0 flex-1'>
+            <Skeleton width='52%' height={30} />
+            <Skeleton className='mt-2' width={120} />
+            <Skeleton className='mt-4' width='82%' />
+            <Skeleton width='64%' />
           </div>
         </div>
-        <div className='grid grid-cols-3 gap-2 px-5 pb-5 md:px-6 md:pb-6'>
-          {[0, 1, 2].map(item => (
-            <Skeleton key={item} height={66} />
-          ))}
+        <div className='border-t border-border px-4 py-3 sm:px-6'>
+          <div className='grid grid-cols-3 divide-x divide-border'>
+            {[0, 1, 2].map(item => <Skeleton key={item} height={32} className='mx-2' />)}
+          </div>
         </div>
       </section>
 
-      <nav className='mb-4 flex border-b border-border/80'>
+      <nav className='mb-4 flex min-h-11 border-b border-border' aria-hidden='true'>
         {[96, 64, 88, 84, 104].map(width => (
-          <div key={width} className='px-4 py-2.5'>
+          <div key={width} className='flex min-h-11 items-center px-3 sm:px-4'>
             <Skeleton width={width} height={16} />
           </div>
         ))}
@@ -45,34 +47,15 @@ const UserProfileLoading = () => (
 );
 
 const ProfileSidebarSkeleton = () => (
-  <div className='space-y-4'>
-    <section className='celestia-card overflow-hidden'>
-      <Skeleton height={6} borderRadius={0} />
-      <div className='space-y-4 p-4'>
-        <div className='flex items-start justify-between gap-3'>
-          <div className='min-w-0 flex-1'>
-            <Skeleton width='70%' height={22} />
-            <Skeleton width='45%' height={14} />
-          </div>
-          <Skeleton circle width={36} height={36} />
-        </div>
-        <div className='grid grid-cols-2 gap-2'>
-          <Skeleton height={36} borderRadius={999} />
-          <Skeleton height={36} borderRadius={999} />
-        </div>
-        <div className='grid grid-cols-2 gap-2'>
-          <Skeleton height={62} />
-          <Skeleton height={62} />
-          <div className='col-span-2'>
-            <Skeleton height={62} />
-          </div>
-        </div>
-      </div>
-    </section>
-    <section className='celestia-card p-4'>
-      <Skeleton width={144} />
-      <Skeleton count={3} />
-    </section>
+  <div className='celestia-card space-y-4 p-4' aria-hidden='true'>
+    <Skeleton width={144} />
+    <Skeleton width={96} height={14} />
+    <Skeleton height={40} />
+    <Skeleton className='mt-4' width='100%' height={32} />
+    <Skeleton width='100%' height={32} />
+    <Skeleton width='100%' height={32} />
+    <Skeleton className='mt-4' width={144} />
+    <Skeleton count={3} />
   </div>
 );
 

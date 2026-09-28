@@ -21,19 +21,19 @@
 }
 
 .textarea {
-  @apply min-h-0 resize-y rounded border-border bg-secondary/80 text-sm leading-7 focus-visible:border-primary/40 focus-visible:ring-primary/20;
+  @apply min-h-24 resize-y rounded-lg border-border bg-background text-sm leading-7 focus-visible:border-ring;
 }
 
 .mainForm .textarea {
-  @apply min-h-0 resize-none rounded-full px-4 py-3;
+  @apply min-h-24 resize-none rounded-lg px-4 py-3;
 }
 
 .mainForm.open .textarea {
-  @apply min-h-28 rounded-md pb-14;
+  @apply min-h-32 rounded-lg pb-14;
 }
 
 .error {
-  @apply text-xs text-destructive;
+  @apply text-sm text-destructive;
 }
 
 .actions {
@@ -41,9 +41,9 @@
 }
 
 .cancel {
-  @apply inline-flex h-8 cursor-pointer items-center rounded px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  @apply inline-flex min-h-10 cursor-pointer items-center rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 
 .submit {
-  @apply rounded;
+  @apply min-h-10 rounded-lg;
 }
