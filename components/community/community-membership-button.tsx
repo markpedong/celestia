@@ -19,6 +19,7 @@ const CommunityMembershipButton: FC<CommunityMembershipButtonProps> = ({ ownerID
   const session = useSession().session;
   const memberQuery = useGetCommunityMember(slug);
   const isMember = memberQuery.data?.data?.isMember;
+  const pending = memberQuery.data?.data?.pending;
   const { mutate, isPending } = useCommunityJoin();
 
   const resolvedIsOwner = Boolean(ownerID) && user?.id === ownerID;
@@ -28,7 +29,7 @@ const CommunityMembershipButton: FC<CommunityMembershipButtonProps> = ({ ownerID
 
   if (!resolvedIsSignedIn) {
     return (
-      <Button asChild size='sm' className='celestia-primary-action h-9 rounded px-3'>
+      <Button asChild size='sm' className='celestia-primary-action min-h-10 rounded-lg px-3'>
         <Link href='/auth/sign-in'>Join community</Link>
       </Button>
     );
@@ -39,7 +40,7 @@ const CommunityMembershipButton: FC<CommunityMembershipButtonProps> = ({ ownerID
   };
 
   const renderCreatePost = () => (
-    <Button asChild size='sm' className='celestia-primary-action h-9 rounded px-3'>
+    <Button asChild size='sm' className='celestia-primary-action min-h-10 rounded-lg px-3'>
       <Link href={`/submit?community=${encodeURIComponent(slug)}`}>
         <Plus /> Create Post
       </Link>
@@ -49,7 +50,7 @@ const CommunityMembershipButton: FC<CommunityMembershipButtonProps> = ({ ownerID
   if (resolvedIsOwner) {
     return (
       <div className='flex flex-wrap items-center gap-2'>
-        <Button asChild type='button' variant='outline' size='sm' className='h-9 rounded px-3'>
+        <Button asChild type='button' variant='outline' size='sm' className='min-h-10 rounded-lg px-3'>
           <Link href={`/settings/communities/${encodeURIComponent(slug)}`}>
             <Check /> Manage
           </Link>
@@ -67,12 +68,13 @@ const CommunityMembershipButton: FC<CommunityMembershipButtonProps> = ({ ownerID
         variant={isMember ? 'outline' : 'default'}
         size='sm'
         onClick={toggleMembership}
+        disabled={pending}
         isLoading={isPending || isMember === undefined || memberQuery.isFetching}
         loadingText={isMember === undefined ? 'Checking…' : 'Saving…'}
-        className={isMember ? 'h-9 rounded px-3' : 'celestia-primary-action h-9 rounded px-3'}
+        className={isMember ? 'min-h-10 rounded-lg px-3' : 'celestia-primary-action min-h-10 rounded-lg px-3'}
       >
         {isMember ? <Check /> : <Plus />}
-        {isMember ? 'Joined' : 'Join'}
+        {isMember ? 'Joined' : pending ? 'Request pending' : 'Join or request access'}
         {isMember ? <UserMinus /> : null}
       </Button>
 
@@ -81,7 +83,7 @@ const CommunityMembershipButton: FC<CommunityMembershipButtonProps> = ({ ownerID
         kind='muted'
         targetType='community'
         targetID={slug}
-        className='inline-flex h-9 items-center gap-2 rounded border border-border px-3 text-sm text-muted-foreground hover:bg-muted'
+        className='inline-flex min-h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm text-muted-foreground hover:bg-muted'
       />
     </div>
   );

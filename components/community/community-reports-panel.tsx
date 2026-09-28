@@ -44,7 +44,7 @@ export const CommunityReportsPanel = ({ reports }: { reports: ModerationReport[]
             <div className='min-w-0'>
               <p className='text-sm font-semibold capitalize'>{report.targetType} report</p>
               <p className='mt-1 text-sm leading-6 text-muted-foreground'>{report.reason}</p>
-              <p className='mt-2 font-mono text-[11px] text-muted-foreground'>Submitted {formatTimeAgo(report.createdAt)}</p>
+              <p className='mt-2 text-xs text-muted-foreground'>Submitted {formatTimeAgo(report.createdAt)}</p>
             </div>
             {report.targetType === 'post' ? (
               <Button asChild size='sm' variant='outline'>
@@ -61,13 +61,13 @@ export const CommunityReportsPanel = ({ reports }: { reports: ModerationReport[]
             >
               <X /> Dismiss
             </Button>
-            <Button
+            {report.targetType !== 'user' ? <Button
               size='sm'
               disabled={review.isPending}
               onClick={() => review.mutate({ reportID: report.id, status: 'approved' })}
             >
-              <Check /> Confirm report
-            </Button>
+              <Check /> Remove content
+            </Button> : <span className='self-center text-xs text-muted-foreground'>Use Moderation to ban a user.</span>}
           </div>
         </article>
       ))}

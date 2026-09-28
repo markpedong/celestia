@@ -62,6 +62,13 @@ model Post {
   title     String
   body      String
   imageUrls String[] @default([]) @map("image_urls")
+  postType String @default("discussion") @map("post_type")
+  sourceUrl String? @map("source_url")
+  isSpoiler Boolean @default(false) @map("is_spoiler")
+  isNSFW Boolean @default(false) @map("is_nsfw")
+  moderatorRemovedAt DateTime? @map("moderator_removed_at") @db.Timestamptz(6)
+  lockedAt DateTime? @map("locked_at") @db.Timestamptz(6)
+  pinnedAt DateTime? @map("pinned_at") @db.Timestamptz(6)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   postTags PostTag[]
@@ -80,10 +87,16 @@ model Community {
   avatarUrl   String?  @map("avatar_url")
   coverUrl    String?  @map("cover_url")
   createdByID String?  @map("created_by_id")
+  rules       String[] @default([])
+  visibility  String @default("public")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   postTags    PostTag[]
   memberships CommunityMembers[]
+  bans CommunityBan[]
+  joinRequests CommunityJoinRequest[]
+  invitations CommunityInvite[]
+  moderationActions ModerationAction[]
   chatRooms   ChatConversation[]
 
   @@map("community")
@@ -93,6 +106,7 @@ model CommunityMembers {
   userID        String   @map("user_id")
   communitySlug String   @map("community_slug")
   joinedAt      DateTime @default(now()) @map("joined_at") @db.Timestamptz(6)
+  role          String @default("member")
 
   community Community @relation(fields: [communitySlug], references: [slug], onDelete: Cascade)
 
@@ -122,6 +136,7 @@ model Comment {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   editedAt  DateTime? @map("edited_at") @db.Timestamptz(6)
   deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  moderatorRemovedAt DateTime? @map("moderator_removed_at") @db.Timestamptz(6)
 
   post    Post      @relation(fields: [postID], references: [id], onDelete: Cascade)
   parent  Comment?  @relation("CommentReplies", fields: [parentID], references: [id], onDelete: SetNull)
@@ -174,6 +189,68 @@ model Report {
   @@index([communitySlug, status, createdAt])
   @@index([reporterID, createdAt])
   @@map("reports")
+}
+
+model CommunityBan {
+  communitySlug String @map("community_slug")
+  userID String @map("user_id")
+  actorID String @map("actor_id")
+  reason String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  community Community @relation(fields: [communitySlug], references: [slug], onDelete: Cascade)
+
+  @@id([communitySlug, userID])
+  @@index([userID])
+  @@map("community_bans")
+}
+
+model CommunityJoinRequest {
+  communitySlug String @map("community_slug")
+  userID String @map("user_id")
+  status String @default("pending")
+  reviewedByID String? @map("reviewed_by_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  community Community @relation(fields: [communitySlug], references: [slug], onDelete: Cascade)
+
+  @@id([communitySlug, userID])
+  @@index([communitySlug, status, createdAt])
+  @@map("community_join_requests")
+}
+
+model CommunityInvite {
+  communitySlug String @map("community_slug")
+  userID String @map("user_id")
+  invitedByID String @map("invited_by_id")
+  status String @default("pending")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  community Community @relation(fields: [communitySlug], references: [slug], onDelete: Cascade)
+
+  @@id([communitySlug, userID])
+  @@index([userID, status, expiresAt])
+  @@map("community_invites")
+}
+
+model ModerationAction {
+  id String @id @default(uuid()) @db.Uuid
+  communitySlug String @map("community_slug")
+  actorID String @map("actor_id")
+  action String
+  targetType String @map("target_type")
+  targetID String @map("target_id")
+  reason String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  community Community @relation(fields: [communitySlug], references: [slug], onDelete: Cascade)
+
+  @@index([communitySlug, createdAt])
+  @@index([targetType, targetID])
+  @@map("moderation_actions")
 }
 
 model Notification {

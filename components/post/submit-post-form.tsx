@@ -25,6 +25,7 @@ export const SubmitPostForm: FC<SubmitPostFormProps> = ({ communities, defaultCo
   const {
     handleSubmit,
     register,
+    watch,
     formState: { errors, isSubmitted, isValid, touchedFields },
     onFormKeyDown,
   } = useFormValidate({
@@ -33,15 +34,21 @@ export const SubmitPostForm: FC<SubmitPostFormProps> = ({ communities, defaultCo
       title: '',
       body: '',
       communitySlug: selectedCommunity,
+      postType: 'discussion',
+      sourceUrl: '',
+      isSpoiler: false,
+      isNSFW: false,
     },
   });
   const pending = createPost.isPending;
+  const activeCommunity = communities.find(community => community.slug === watch('communitySlug'));
   const onSubmit: FormEventHandler<HTMLFormElement> = event => {
     const formData = new FormData(event.currentTarget);
     void handleSubmit(values => {
       createPost.mutate({
         ...values,
         images: JSON.parse(String(formData.get('images') ?? '[]')) as string[],
+        rulesAccepted: formData.get('rulesAccepted') === 'on',
       });
     })(event);
   };
@@ -63,6 +70,32 @@ export const SubmitPostForm: FC<SubmitPostFormProps> = ({ communities, defaultCo
           {...register('title')}
         />
       </FormField>
+
+      <div className='space-y-2'>
+        <Label htmlFor='postType'>Post format</Label>
+        <select id='postType' {...register('postType')} className='celestia-field-shell h-10 w-full px-4 text-sm'>
+          <option value='discussion'>Discussion</option><option value='link'>Link</option>
+        </select>
+      </div>
+      {watch('postType') === 'link' ? <FormField htmlFor='sourceUrl' label='Source URL' error={errors.sourceUrl && (touchedFields.sourceUrl || isSubmitted) ? errors.sourceUrl.message : undefined}>
+        <Input id='sourceUrl' type='url' placeholder='https://example.com/article' {...register('sourceUrl')} />
+      </FormField> : null}
+      <div className='flex flex-wrap gap-4 text-sm'>
+        <label className='flex items-center gap-2'><input type='checkbox' {...register('isSpoiler')} /> Spoiler</label>
+        <label className='flex items-center gap-2'><input type='checkbox' {...register('isNSFW')} /> NSFW</label>
+      </div>
+
+      {activeCommunity?.rules.length ? (
+        <section className='rounded border border-border p-3 text-sm'>
+          <h2 className='font-semibold'>Rules for r/{activeCommunity.slug}</h2>
+          <ol className='mt-2 list-decimal space-y-1 pl-5'>
+            {activeCommunity.rules.map((rule, index) => <li key={`${index}-${rule}`}>{rule}</li>)}
+          </ol>
+          <label className='mt-3 flex items-center gap-2'>
+            <input type='checkbox' name='rulesAccepted' required /> I have read and agree to these rules.
+          </label>
+        </section>
+      ) : null}
       <FormField
         htmlFor='body'
         label='Body'

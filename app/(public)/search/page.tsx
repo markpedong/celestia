@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { MessageSquare, Search, Users } from 'lucide-react';
 import { searchAll } from '@/lib/db/search.queries';
+import { getCurrentUserID } from '@/lib/auth';
 import type { SearchParamsProps, SearchResultType } from '@/lib/types';
 
 export const metadata: Metadata = {
@@ -49,7 +50,7 @@ const SearchPage = async ({ searchParams }: SearchParamsProps) => {
     : 'posts';
   const community = (first(params.community) ?? '').trim().toLowerCase().slice(0, 64);
   const page = Math.max(1, Number.parseInt(first(params.page) ?? '1', 10) || 1);
-  const results = await searchAll(query, { type, community, page });
+  const results = await searchAll(query, { type, community, page, viewerID: (await getCurrentUserID()) ?? undefined });
   const pages = Math.max(1, Math.ceil(results.total / results.pageSize));
 
   return (
@@ -114,9 +115,11 @@ const SearchPage = async ({ searchParams }: SearchParamsProps) => {
                 {post.tagSlugs.slice(0, 2).map(tag => <Link key={tag} href={`/r/${encodeURIComponent(tag)}`} className='font-semibold hover:underline'>r/{tag}</Link>)}
                 <span>{post.author ? <Link href={`/u/${encodeURIComponent(post.author.userName)}`} className='hover:underline'>u/{post.author.userName}</Link> : '[deleted]'}</span>
                 <span>{new Date(post.createdAt).toLocaleDateString()}</span>
+                <span>{post.postType === 'link' ? 'Link' : 'Discussion'}{post.isSpoiler ? ' · Spoiler' : ''}{post.isNSFW ? ' · NSFW' : ''}</span>
               </div>
               <Link href={`/post/${post.id}`}><h2 className='text-lg font-bold hover:underline'><Highlight text={post.title} query={query} /></h2></Link>
               <p className='mt-2 text-sm leading-6 text-muted-foreground'><Highlight text={snippet(post.body)} query={query} /></p>
+              {post.sourceUrl && !post.isSpoiler && !post.isNSFW ? <p className='mt-1 truncate text-xs text-muted-foreground'>{post.sourceUrl}</p> : null}
               <Link href={`/post/${post.id}`} className='mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground'>
                 <MessageSquare className='size-3.5' /> {post.commentCount} comments
               </Link>

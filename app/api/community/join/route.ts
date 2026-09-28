@@ -18,9 +18,15 @@ export const POST = async (req: Request) => {
 
   const community = await prisma.community.findUnique({
     where: { slug: communitySlug },
-    select: { createdByID: true },
+    select: { createdByID: true, visibility: true },
   });
   if (!community) return generateErrorResponse('Community not found.', 404);
+  if (community.visibility === 'private' && community.createdByID !== userID && !await prisma.communityMembers.findUnique({ where: { userID_communitySlug: { userID, communitySlug } }, select: { userID: true } })) {
+    return generateErrorResponse('Community not found.', 404);
+  }
+  if (await prisma.communityBan.findUnique({ where: { communitySlug_userID: { communitySlug, userID } } })) {
+    return generateErrorResponse('You are banned from this community.', 403);
+  }
 
   const existingMembership = await prisma.communityMembers.findUnique({
     where: { userID_communitySlug: { userID, communitySlug }, },
@@ -38,6 +44,26 @@ export const POST = async (req: Request) => {
         where: { userID, conversation: { communitySlug } },
       }),
     ]);
+  } else if (community.visibility === 'private') {
+    return generateErrorResponse('Invitation required.', 403);
+  } else if (community.visibility === 'restricted') {
+    const existingRequest = await prisma.communityJoinRequest.findUnique({ where: { communitySlug_userID: { communitySlug, userID } }, select: { status: true } });
+    if (existingRequest?.status === 'pending') return generateSuccessResponse({ isMember: false, pending: true });
+    await prisma.$transaction(async tx => {
+      await tx.communityJoinRequest.upsert({
+        where: { communitySlug_userID: { communitySlug, userID } },
+        create: { communitySlug, userID },
+        update: { status: 'pending', reviewedByID: null },
+      });
+      const moderators = await tx.communityMembers.findMany({ where: { communitySlug, role: 'moderator' }, select: { userID: true } });
+      const recipients = new Set([community.createdByID, ...moderators.map(member => member.userID)]);
+      recipients.delete(null);
+      recipients.delete(userID);
+      if (recipients.size) await tx.notification.createMany({ data: [...recipients].map(recipientID => ({
+        userID: recipientID!, actorID: userID, type: 'moderator', message: `A join request is pending in r/${communitySlug}.`, href: `/settings/communities/${communitySlug}`,
+      })) });
+    });
+    return generateSuccessResponse({ isMember: false, pending: true });
   } else {
     await prisma.$transaction(async tx => {
       await tx.communityMembers.create({ data: { userID, communitySlug } });

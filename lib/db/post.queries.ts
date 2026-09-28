@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import type { FeedPostRow, FeedSort, FeedTimeRange } from '@/lib/types';
 import { mapPostRow } from './mappers';
 import { listVotedTargetIDs, userVotesForTargets, voteSumsForTargets } from './vote.queries';
+import { readablePostSql, readablePostWhere } from '@/lib/community-access';
 
 const listEnrichedPosts = async (
   sort: FeedSort,
@@ -12,6 +13,8 @@ const listEnrichedPosts = async (
   userID: string | undefined,
 ): Promise<FeedPostRow[]> => {
   const conditions: Prisma.Sql[] = [];
+  conditions.push(Prisma.sql`post.moderator_removed_at IS NULL`);
+  conditions.push(readablePostSql(userID));
   if (filters.tag) conditions.push(Prisma.sql`EXISTS (
     SELECT 1 FROM post_tags AS filtered_tag
     WHERE filtered_tag.post_id = post.id AND filtered_tag.tag_slug = ${filters.tag}
@@ -153,6 +156,7 @@ export const buildPostSearchWhere = (searchQuery: string): Prisma.PostWhereInput
     OR: [
       { title: { contains: term, mode: 'insensitive' } },
       { body: { contains: term, mode: 'insensitive' } },
+      { sourceUrl: { contains: term, mode: 'insensitive' } },
       {
         postTags: {
           some: {
@@ -220,21 +224,21 @@ export const tagsForPosts = async (postIDs: string[]): Promise<Map<string, strin
   return tags;
 };
 
-export const getPostByID = async (id: string) => {
-  const row = await prisma.post.findUnique({
-    where: { id },
+export const getPostByID = async (id: string, viewerID?: string) => {
+  const row = await prisma.post.findFirst({
+    where: { id, AND: [readablePostWhere(viewerID)] },
     include: {
       postTags: { select: { tagSlug: true } },
       _count: { select: { comments: true } },
     },
   });
-  if (!row) return undefined;
+  if (!row || row.moderatorRemovedAt) return undefined;
 
   return mapPostRow(row, row.postTags.map(({ tagSlug }) => tagSlug), row._count.comments);
 };
 
 export const listPostIDs = cache(async () => {
-  const posts = await prisma.post.findMany({ select: { id: true } });
+  const posts = await prisma.post.findMany({ where: readablePostWhere(), select: { id: true } });
   return posts.map(post => post.id);
 });
 

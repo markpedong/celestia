@@ -24,11 +24,12 @@ export const EditPostForm: FC<EditPostFormProps> = ({ post }) => {
   const {
     handleSubmit,
     register,
+    watch,
     formState: { errors, isSubmitted, isValid, touchedFields },
     onFormKeyDown,
   } = useFormValidate({
     schema: editPostSchema,
-    defaultValues: { title: post.title, body: post.body },
+    defaultValues: { title: post.title, body: post.body, postType: post.postType as 'discussion' | 'link', sourceUrl: post.sourceUrl ?? '', isSpoiler: post.isSpoiler, isNSFW: post.isNSFW },
   });
   const pending = updatePost.isPending || isNavigating;
   const onSubmit: FormEventHandler<HTMLFormElement> = event => {
@@ -64,6 +65,19 @@ export const EditPostForm: FC<EditPostFormProps> = ({ post }) => {
           {...register('title')}
         />
       </FormField>
+      <div className='space-y-2'>
+        <Label htmlFor='postType'>Post format</Label>
+        <select id='postType' {...register('postType')} className='celestia-field-shell h-10 w-full px-4 text-sm'>
+          <option value='discussion'>Discussion</option><option value='link'>Link</option>
+        </select>
+      </div>
+      {watch('postType') === 'link' ? <FormField htmlFor='sourceUrl' label='Source URL' error={errors.sourceUrl && (touchedFields.sourceUrl || isSubmitted) ? errors.sourceUrl.message : undefined}>
+        <Input id='sourceUrl' type='url' placeholder='https://example.com/article' {...register('sourceUrl')} />
+      </FormField> : null}
+      <div className='flex flex-wrap gap-4 text-sm'>
+        <label className='flex items-center gap-2'><input type='checkbox' {...register('isSpoiler')} /> Spoiler</label>
+        <label className='flex items-center gap-2'><input type='checkbox' {...register('isNSFW')} /> NSFW</label>
+      </div>
       <FormField
         htmlFor='body'
         label='Body'

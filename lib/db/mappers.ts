@@ -17,6 +17,8 @@ export const mapCommunityRow = (row: CommunityModel): Community => ({
   slug: row.slug,
   label: row.label,
   description: row.description,
+  rules: row.rules,
+  visibility: row.visibility,
   hashColor: row.hashColor,
   avatarUrl: row.avatarUrl,
   coverUrl: row.coverUrl,
@@ -33,18 +35,25 @@ export const mapPostRow = (
   authorID: row.authorID,
   title: row.title,
   body: row.body,
+  postType: row.postType,
+  sourceUrl: row.sourceUrl,
+  isSpoiler: row.isSpoiler,
+  isNSFW: row.isNSFW,
   imageUrls: row.imageUrls,
+  lockedAt: row.lockedAt?.toISOString() ?? null,
+  pinnedAt: row.pinnedAt?.toISOString() ?? null,
   tagSlugs,
   createdAt: row.createdAt.toISOString(),
   commentCount,
 });
 
 export const mapCommunityMemberRow = (
-  member: Pick<CommunityMembersModel, 'joinedAt' | 'userID'>,
+  member: Pick<CommunityMembersModel, 'joinedAt' | 'userID' | 'role'>,
   user: UsersModel,
 ): CommunityMember => ({
   ...user,
   joinedAt: member.joinedAt.toISOString(),
+  role: member.role,
 });
 
 export const mapSearchTagSuggestionRow = (

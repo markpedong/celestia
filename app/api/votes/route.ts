@@ -6,6 +6,7 @@ import { checkRateLimit } from '@/lib/server/rate-limit';
 import type { VoteTarget, VoteValue } from '@/lib/types';
 import { generateErrorResponse, generateSuccessResponse } from '@/services/request';
 import { revalidatePath } from 'next/cache';
+import { readablePostWhere } from '@/lib/community-access';
 
 const isVoteTarget = (value: unknown): value is VoteTarget => value === 'post' || value === 'comment';
 const isVoteValue = (value: unknown): value is VoteValue => value === -1 || value === 0 || value === 1;
@@ -17,6 +18,10 @@ export const GET = async (request: Request) => {
   if (!isVoteTarget(target) || !targetID) return generateErrorResponse('Invalid vote target.');
 
   const userID = await getCurrentUserID();
+  const readable = target === 'post'
+    ? await prisma.post.findFirst({ where: { id: targetID, AND: [readablePostWhere(userID ?? undefined)] }, select: { id: true } })
+    : await prisma.comment.findFirst({ where: { id: targetID, post: readablePostWhere(userID ?? undefined) }, select: { id: true } });
+  if (!readable) return generateErrorResponse('Content not found.', 404);
   const [scoreMap, userVote] = await Promise.all([
     voteSumsForTargets(target, [targetID]),
     getUserVote(userID, target, targetID),
@@ -39,9 +44,9 @@ export const POST = async (request: Request) => {
 
   let row: { id: string; postID?: string } | null;
   if (target === 'post') {
-    row = await prisma.post.findUnique({ where: { id: targetID }, select: { id: true } });
+    row = await prisma.post.findFirst({ where: { id: targetID, AND: [readablePostWhere(userID)] }, select: { id: true } });
   } else {
-    row = await prisma.comment.findUnique({ where: { id: targetID }, select: { id: true, postID: true } });
+    row = await prisma.comment.findFirst({ where: { id: targetID, deletedAt: null, moderatorRemovedAt: null, post: readablePostWhere(userID) }, select: { id: true, postID: true } });
   }
   if (!row) return generateErrorResponse(target === 'post' ? 'Post not found.' : 'Comment not found.', 404);
   if (target === 'comment' && row.postID) {

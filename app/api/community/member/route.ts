@@ -14,7 +14,8 @@ const respondWithMembership = async (slug: unknown) => {
     select: { userID: true },
   });
 
-  return generateSuccessResponse({ isMember: Boolean(membership) });
+  const pending = membership ? false : Boolean(await prisma.communityJoinRequest.findFirst({ where: { userID, communitySlug: String(slug).trim().toLowerCase(), status: 'pending' }, select: { userID: true } }));
+  return generateSuccessResponse({ isMember: Boolean(membership), pending });
 };
 
 export const GET = async (req: Request) => {

@@ -153,7 +153,7 @@ export const deleteComment = async (commentID: string) => {
 
 type PostMutationResult = { postID: string } | { error: string };
 
-export const createPost = async (body: { title: string; body: string; communitySlug: string; images: string[] }): Promise<PostMutationResult> => {
+export const createPost = async (body: { title: string; body: string; communitySlug: string; images: string[]; rulesAccepted?: boolean; postType?: 'discussion' | 'link'; sourceUrl?: string; isSpoiler?: boolean; isNSFW?: boolean }): Promise<PostMutationResult> => {
   const response = await __api<{ postID: string }>({
     endpoint: API_ENDPOINT.POSTS,
     init: { body, method: REQUEST_METHOD.POST },
@@ -162,7 +162,7 @@ export const createPost = async (body: { title: string; body: string; communityS
   return response.success && response.data ? response.data : { error: response.message };
 };
 
-export const updatePost = async (body: { postID: string; title: string; body: string; images: string[]; removeImages?: boolean }): Promise<PostMutationResult> => {
+export const updatePost = async (body: { postID: string; title: string; body: string; images: string[]; removeImages?: boolean; postType?: 'discussion' | 'link'; sourceUrl?: string; isSpoiler?: boolean; isNSFW?: boolean }): Promise<PostMutationResult> => {
   const response = await __api<{ postID: string }>({
     endpoint: API_ENDPOINT.POSTS,
     init: { body, method: REQUEST_METHOD.PATCH },
@@ -189,7 +189,7 @@ export const getCommunityFeed = async (slug: string, sort: FeedSort) => {
 };
 
 export const joinCommunity = async (slug: string) => {
-  const response = await __api<{ isMember: boolean }>({
+  const response = await __api<{ isMember: boolean; pending?: boolean }>({
     init: { body: { slug }, method: REQUEST_METHOD.POST },
     endpoint: API_ENDPOINT.COMMUNITY_JOIN,
   });
@@ -208,7 +208,7 @@ export const getCommunityStats = async (slug: string) => {
 };
 
 export const getCommunityMember = async (slug: string) => {
-  const response = await __api<{ isMember: boolean }>({
+  const response = await __api<{ isMember: boolean; pending?: boolean }>({
     params: { slug },
     init: { method: REQUEST_METHOD.GET },
     endpoint: API_ENDPOINT.COMMUNITY_MEMBER,

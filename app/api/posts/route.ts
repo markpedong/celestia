@@ -12,6 +12,8 @@ import { generateErrorResponse, generateSuccessResponse } from '@/services/reque
 import { removeImages as removeStoredImages } from '@/services';
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
+import { readablePostWhere } from '@/lib/community-access';
+import { normalizeSourceUrl } from '@/lib/source-url';
 
 const parsePostImageUrls = (value: unknown, userID: string): string[] => {
   if (value == null) return [];
@@ -43,7 +45,7 @@ export const GET = async (request: Request) => {
   }
 
   if (id) {
-    const post = await getPostByID(id);
+    const post = await getPostByID(id, (await getCurrentUserID()) ?? undefined);
     return post ? generateSuccessResponse(post) : generateErrorResponse('Post not found.', 404);
   }
 
@@ -81,9 +83,9 @@ export const POST = async (request: Request) => {
     return generateErrorResponse('Post creation limit reached. Try again later.', 429);
   }
 
-  const { title, body, communitySlug, images } = await request.json();
+  const { title, body, communitySlug, images, rulesAccepted, postType, sourceUrl, isSpoiler, isNSFW } = await request.json();
   const slug = String(communitySlug ?? '').trim().toLowerCase();
-  const parsed = postSchema.safeParse({ title, body, communitySlug: slug });
+  const parsed = postSchema.safeParse({ title, body, communitySlug: slug, postType, sourceUrl, isSpoiler, isNSFW });
   if (!parsed.success) return generateErrorResponse(parsed.error.issues[0]?.message ?? 'Invalid post.');
 
   const membership = await prisma.communityMembers.findUnique({
@@ -91,6 +93,7 @@ export const POST = async (request: Request) => {
     select: { userID: true },
   });
   if (!membership) return generateErrorResponse('Join this community before posting.', 403);
+  if (await prisma.communityBan.findUnique({ where: { communitySlug_userID: { communitySlug: slug, userID } } })) return generateErrorResponse('You are banned from this community.', 403);
 
   let imageUrls: string[];
   try {
@@ -99,11 +102,14 @@ export const POST = async (request: Request) => {
     return generateErrorResponse(getUploadErrorMessage(error, 'We could not upload your images. Please try again.'));
   }
 
-  const community = await prisma.community.findUnique({ where: { slug }, select: { slug: true } });
+  const community = await prisma.community.findUnique({ where: { slug }, select: { slug: true, rules: true } });
   if (!community) return generateErrorResponse('Community not found.', 404);
+  if (community.rules.length && rulesAccepted !== true) return generateErrorResponse('Read and accept the community rules before posting.');
 
   const post = await prisma.$transaction(async tx => {
-    const post = await tx.post.create({ data: { authorID: userID, title: parsed.data.title, body: parsed.data.body, imageUrls } });
+    const post = await tx.post.create({ data: { authorID: userID, title: parsed.data.title, body: parsed.data.body, imageUrls,
+      postType: parsed.data.postType, sourceUrl: parsed.data.postType === 'link' ? normalizeSourceUrl(parsed.data.sourceUrl) : null,
+      isSpoiler: parsed.data.isSpoiler, isNSFW: parsed.data.isNSFW } });
     await tx.postTag.create({ data: { postID: post.id, tagSlug: community.slug } });
     return post;
   });
@@ -120,18 +126,18 @@ export const PATCH = async (request: Request) => {
     return generateErrorResponse('Post update limit reached. Try again later.', 429);
   }
 
-  const { postID, title, body, images, removeImages } = await request.json();
+  const { postID, title, body, images, removeImages, postType, sourceUrl, isSpoiler, isNSFW } = await request.json();
   const id = String(postID ?? '');
   if (!id) return generateErrorResponse('Post not found.', 404);
-  const parsed = editPostSchema.safeParse({ title, body });
-  if (!parsed.success) return generateErrorResponse(parsed.error.issues[0]?.message ?? 'Invalid post.');
-
-  const existing = await prisma.post.findUnique({
-    where: { id },
-    select: { authorID: true, imageUrls: true, postTags: { select: { tagSlug: true } } },
+  const existing = await prisma.post.findFirst({
+    where: { id, AND: [readablePostWhere(userID)] },
+    select: { authorID: true, imageUrls: true, postType: true, sourceUrl: true, isSpoiler: true, isNSFW: true, postTags: { select: { tagSlug: true } } },
   });
   if (!existing) return generateErrorResponse('Post not found.', 404);
   if (existing.authorID !== userID) return generateErrorResponse('Only the post author can edit this post.', 403);
+  const parsed = editPostSchema.safeParse({ title, body, postType: postType ?? existing.postType,
+    sourceUrl: sourceUrl ?? existing.sourceUrl ?? '', isSpoiler: isSpoiler ?? existing.isSpoiler, isNSFW: isNSFW ?? existing.isNSFW });
+  if (!parsed.success) return generateErrorResponse(parsed.error.issues[0]?.message ?? 'Invalid post.');
 
   let imageUrls = removeImages ? [] : existing.imageUrls;
   try {
@@ -142,7 +148,9 @@ export const PATCH = async (request: Request) => {
 
   await prisma.post.update({
     where: { id },
-    data: { title: parsed.data.title, body: parsed.data.body, imageUrls },
+    data: { title: parsed.data.title, body: parsed.data.body, imageUrls,
+      postType: parsed.data.postType, sourceUrl: parsed.data.postType === 'link' ? normalizeSourceUrl(parsed.data.sourceUrl) : null,
+      isSpoiler: parsed.data.isSpoiler, isNSFW: parsed.data.isNSFW },
   });
 
   const removedImageUrls = existing.imageUrls.filter(imageUrl => !imageUrls.includes(imageUrl));
@@ -170,8 +178,8 @@ export const DELETE = async (request: Request) => {
   const id = String(postID ?? '');
   if (!id) return generateErrorResponse('Post not found.', 404);
 
-  const existing = await prisma.post.findUnique({
-    where: { id },
+  const existing = await prisma.post.findFirst({
+    where: { id, AND: [readablePostWhere(userID)] },
     select: { authorID: true, imageUrls: true, postTags: { select: { tagSlug: true } } },
   });
   if (!existing) return generateErrorResponse('Post not found.', 404);

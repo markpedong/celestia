@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeSourceUrl } from './source-url';
 import {
   MAX_COMMENT_LENGTH,
   MAX_COMMUNITY_DESCRIPTION_LENGTH,
@@ -11,13 +12,25 @@ import {
   MIN_POST_TITLE_LENGTH,
 } from '../constants';
 
-export const postSchema = z.object({
+const postFields = {
   title: z.string().trim().min(MIN_POST_TITLE_LENGTH, `Title must be at least ${MIN_POST_TITLE_LENGTH} characters.`).max(MAX_POST_TITLE_LENGTH, `Title must be ${MAX_POST_TITLE_LENGTH} characters or fewer.`),
   body: z.string().trim().max(MAX_POST_BODY_LENGTH, `Post body must be ${MAX_POST_BODY_LENGTH.toLocaleString()} characters or fewer.`),
-  communitySlug: z.string().min(1, 'Choose a community.'),
-});
+  postType: z.enum(['discussion', 'link']).default('discussion'),
+  sourceUrl: z.string().default(''),
+  isSpoiler: z.boolean().default(false),
+  isNSFW: z.boolean().default(false),
+};
 
-export const editPostSchema = postSchema.pick({ title: true, body: true });
+const validatePostMetadata = (value: { postType: 'discussion' | 'link'; sourceUrl: string }, context: z.RefinementCtx) => {
+  if (value.postType === 'link' && !normalizeSourceUrl(value.sourceUrl)) context.addIssue({ code: 'custom', path: ['sourceUrl'], message: 'Enter a valid http or https link.' });
+};
+
+export const postSchema = z.object({
+  ...postFields,
+  communitySlug: z.string().min(1, 'Choose a community.'),
+}).superRefine(validatePostMetadata);
+
+export const editPostSchema = z.object(postFields).superRefine(validatePostMetadata);
 
 export const commentSchema = z.object({
   body: z.string().trim().min(1, 'Comment cannot be empty.').max(MAX_COMMENT_LENGTH, `Comment must be ${MAX_COMMENT_LENGTH.toLocaleString()} characters or fewer.`),

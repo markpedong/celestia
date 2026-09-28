@@ -1,34 +1,23 @@
 import { cache } from 'react';
 import uniq from 'lodash/uniq';
-import { Prisma } from '@/lib/generated/prisma/client';
 import { prisma } from '@/lib/prisma';
 import type { Community, CommunityFeed, CommunityMember, CommunityStats, FeedSort, Tag, TagPostCount } from '@/lib/types';
 import { mapCommunityMemberRow, mapCommunityRow, mapTagRow } from './mappers';
 import { listPostSorted } from './post.queries';
 import { batchAuthorsForIDs, batchUserStatsForIDs } from './user.queries';
+import { discoverableCommunityWhere, readableCommunityWhere } from '@/lib/community-access';
 
-type CommunityTagRow = {
-  slug: string;
-  label: string;
-  hashColor: string;
-  avatarUrl: string | null;
-};
-
-export const listCommunity = cache(async (): Promise<Tag[]> => {
-  const rows = await prisma.$queryRaw<CommunityTagRow[]>(Prisma.sql`
-    SELECT
-      slug,
-      label,
-      hash_color AS "hashColor",
-      avatar_url AS "avatarUrl"
-    FROM community
-    ORDER BY slug ASC
-  `);
+export const listCommunity = cache(async (viewerID?: string): Promise<Tag[]> => {
+  const rows = await prisma.community.findMany({
+    where: discoverableCommunityWhere(viewerID),
+    orderBy: { slug: 'asc' },
+    select: { slug: true, label: true, hashColor: true, avatarUrl: true },
+  });
   return rows.map(mapTagRow);
 });
 
-export const getCommunityBySlug = cache(async (slug: string): Promise<Community | null> => {
-  const community = await prisma.community.findUnique({ where: { slug } });
+export const getCommunityBySlug = cache(async (slug: string, viewerID?: string): Promise<Community | null> => {
+  const community = await prisma.community.findFirst({ where: { slug, AND: [discoverableCommunityWhere(viewerID)] } });
   return community ? mapCommunityRow(community) : null;
 });
 
@@ -77,9 +66,10 @@ export const listOwnedCommunities = cache(async (userID: string): Promise<Commun
 });
 
 export const tagsPostCounts = cache(async (): Promise<TagPostCount[]> => {
-  const allTags = await listCommunity();
+  const allTags = (await prisma.community.findMany({ where: readableCommunityWhere(), select: { slug: true, label: true, hashColor: true, avatarUrl: true } })).map(mapTagRow);
   const rows = await prisma.postTag.groupBy({
     by: ['tagSlug'],
+    where: { tagSlug: { in: allTags.map(tag => tag.slug) }, post: { moderatorRemovedAt: null } },
     _count: { _all: true },
   });
 
@@ -94,7 +84,7 @@ export const getCommunityFeedData = async (
 ): Promise<CommunityFeed> => {
   const [rows, tags] = await Promise.all([
     listPostSorted(sort, slug, userID),
-    listCommunity(),
+    listCommunity(userID),
   ]);
   const authorIDs = uniq(rows.map(({ post }) => post.authorID));
   const [authorsByID, authorStatsByID] = await Promise.all([

@@ -5,10 +5,11 @@ import { prisma } from '@/lib/prisma';
 import type { EnrichedCommentNode, UserCommentActivity } from '@/lib/types';
 import { batchAuthorsForIDs } from './user.queries';
 import { listVotedTargetIDs, userVotesForTargets, voteSumsForTargets } from './vote.queries';
+import { readablePostWhere } from '@/lib/community-access';
 
-export const listComments = async (where: Prisma.CommentWhereInput): Promise<UserCommentActivity[]> => {
+export const listComments = async (where: Prisma.CommentWhereInput, viewerID?: string): Promise<UserCommentActivity[]> => {
   const rows = await prisma.comment.findMany({
-    where,
+    where: { AND: [where, { post: readablePostWhere(viewerID) }] },
     orderBy: { createdAt: 'desc' },
     take: 25,
     include: { post: { select: { title: true } } },
@@ -18,7 +19,7 @@ export const listComments = async (where: Prisma.CommentWhereInput): Promise<Use
     id: row.id,
     postID: row.postID,
     postTitle: row.post.title,
-    body: row.deletedAt ? '[deleted]' : row.body,
+    body: row.deletedAt || row.moderatorRemovedAt ? '[removed]' : row.body,
     createdAt: row.createdAt.toISOString(),
   }));
 };
@@ -26,24 +27,27 @@ export const listComments = async (where: Prisma.CommentWhereInput): Promise<Use
 export const listVotedCommentsByUser = async (
   userID: string,
   value: -1 | 1,
+  viewerID?: string,
 ): Promise<UserCommentActivity[]> => {
   const commentIDs = await listVotedTargetIDs(userID, 'comment', value);
-  return commentIDs.length ? listComments({ id: { in: commentIDs } }) : [];
+  return commentIDs.length ? listComments({ id: { in: commentIDs } }, viewerID) : [];
 };
 
 export const getCommentTree = async (
   postID: string,
   sessionID?: string,
 ): Promise<EnrichedCommentNode[]> => {
+  if (!await prisma.post.findFirst({ where: { id: postID, AND: [readablePostWhere(sessionID)] }, select: { id: true } })) return [];
   const flat = (await prisma.comment.findMany({ where: { postID } })).map((row) => ({
     id: row.id,
     postID: row.postID,
     authorID: row.authorID,
     parentID: row.parentID,
-    body: row.body,
+    body: row.moderatorRemovedAt ? '[removed by moderator]' : row.body,
     createdAt: row.createdAt.toISOString(),
     editedAt: row.editedAt?.toISOString() ?? null,
-    deletedAt: row.deletedAt?.toISOString() ?? null,
+    deletedAt: (row.deletedAt ?? row.moderatorRemovedAt)?.toISOString() ?? null,
+    moderatorRemovedAt: row.moderatorRemovedAt?.toISOString() ?? null,
   }));
   if (flat.length === 0) return [];
 

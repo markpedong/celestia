@@ -1,4 +1,5 @@
 import { CommunityManagementTabs } from '@/components/community/community-management-tabs';
+import { CommunityModerationPanel } from '@/components/community/community-moderation-panel';
 import { CommunityReportsPanel } from '@/components/community/community-reports-panel';
 import { CommunityDetailsSettingsForm, CommunityVisualSettingsForm } from '@/components/community/community-settings-panels';
 import { PostList } from '@/components/feed/post-list';
@@ -27,21 +28,25 @@ const CommunitySettingsPage = async ({ params }: CommunitySettingsPageProps) => 
 
   if (!validCommunitySlug.test(slug)) notFound();
 
-  const [community, user, shellData] = await Promise.all([
-    getCommunityBySlug(slug),
-    getSessionUser(),
+  const user = await getSessionUser();
+  if (!user) redirect('/auth/sign-in');
+  const [community, shellData] = await Promise.all([
+    getCommunityBySlug(slug, user.id),
     getPublicShellData(),
   ]);
   if (!community) notFound();
+  const isOwner = community.createdByID === user.id;
+  const actorMembership = await prisma.communityMembers.findUnique({ where: { userID_communitySlug: { userID: user.id, communitySlug: slug } }, select: { role: true } });
+  if (!isOwner && actorMembership?.role !== 'moderator') redirect(`/r/${community.slug}`);
 
-  if (!user) redirect('/auth/sign-in');
-  if (community.createdByID !== user.id) redirect(`/r/${community.slug}`);
-
-  const [stats, members, feed, reportRows] = await Promise.all([
+  const [stats, members, feed, reportRows, actionRows, joinRows, inviteRows] = await Promise.all([
     getCommunityStatsData(community.slug),
     listCommunityMembers(community.slug),
     getCommunityFeedData(community.slug, 'new', user.id),
     prisma.report.findMany({ where: { communitySlug: community.slug }, orderBy: { createdAt: 'desc' }, take: 100 }),
+    prisma.moderationAction.findMany({ where: { communitySlug: community.slug }, orderBy: { createdAt: 'desc' }, take: 100 }),
+    prisma.communityJoinRequest.findMany({ where: { communitySlug: community.slug, status: 'pending' }, orderBy: { createdAt: 'asc' }, take: 100 }),
+    prisma.communityInvite.findMany({ where: { communitySlug: community.slug }, orderBy: { createdAt: 'desc' }, take: 100 }),
   ]);
   const reports: ModerationReport[] = reportRows.map(report => ({
     ...report,
@@ -54,52 +59,48 @@ const CommunitySettingsPage = async ({ params }: CommunitySettingsPageProps) => 
   const authorsByID = new Map(feed.authors.map(author => [author.id, author]));
   const authorStatsByID = new Map(feed.authorStats);
   const tagsBySlug = new Map(feed.tags.map(tag => [tag.slug, tag]));
+  const requestUsers = await prisma.users.findMany({ where: { id: { in: [...joinRows, ...inviteRows].map(row => row.userID) } }, select: { id: true, userName: true } });
+  const requestNames = new Map(requestUsers.map(row => [row.id, row.userName]));
+  const moderation = <CommunityModerationPanel slug={slug} rules={community.rules} visibility={community.visibility} members={members} joinRequests={joinRows.map(row => ({ userID: row.userID, userName: requestNames.get(row.userID) ?? 'Unknown user' }))} invites={inviteRows.map(row => ({ userID: row.userID, userName: requestNames.get(row.userID) ?? 'Unknown user', status: row.status, expiresAt: row.expiresAt.toISOString() }))} actions={actionRows.map(item => ({ ...item, createdAt: item.createdAt.toISOString() }))} isOwner={isOwner} />;
+  if (!isOwner) return <section className='mx-auto w-full max-w-4xl space-y-6 px-4 py-6'>
+    <h1 className='text-2xl font-semibold'>Moderate r/{slug}</h1>
+    <CommunityReportsPanel reports={reports} />
+    {moderation}
+  </section>;
 
   return (
-    <main className='mx-auto w-full max-w-7xl px-4 py-6 md:py-10'>
+    <section className='mx-auto w-full max-w-7xl px-4 py-6 md:py-10'>
       <Link href={`/u/${encodeURIComponent(user.userName)}`} className='mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground'>
         <ArrowLeft className='size-4' /> Back to profile
       </Link>
       <div className='grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1fr)_18rem]'>
         <div className='min-w-0'>
           <section className='celestia-card mb-6 overflow-hidden'>
-            <div className='relative min-h-44 border-b border-border/70 md:min-h-56'>
+            <div className='relative h-28 overflow-hidden border-b border-border bg-primary/5 sm:h-36'>
               {community.coverUrl ? (
                 <Image src={community.coverUrl} alt={`${community.label} cover`} fill unoptimized className='object-cover' />
-              ) : (
-                <div
-                  className='size-full'
-                  style={{
-                    background: `
-                      radial-gradient(circle at 18% 24%, ${community.hashColor}90, transparent 34%),
-                      linear-gradient(135deg, ${community.hashColor}66, color-mix(in srgb, var(--accent) 22%, transparent))
-                    `,
-                  }}
-                />
-              )}
-              <div className='absolute inset-0 bg-[linear-gradient(180deg,rgba(5,8,20,0.08)_0%,rgba(5,8,20,0.76)_100%)]' />
-              <div className='absolute inset-x-0 bottom-0 flex items-end gap-4 p-5 md:p-6'>
-                <span
-                  className='relative grid size-20 shrink-0 place-items-center overflow-hidden rounded border border-white/20 text-2xl font-black text-primary-foreground shadow-2xl md:size-24'
-                  style={{ backgroundColor: community.hashColor }}
-                >
-                  {community.avatarUrl ? (
-                    <Image src={community.avatarUrl} alt={`${community.label} profile`} fill unoptimized className='object-cover' />
-                  ) : (
-                    community.label.slice(0, 1).toUpperCase()
-                  )}
-                </span>
-                <div className='min-w-0 text-white'>
-                  <p className='inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-white/70'>
-                    <Settings className='size-3.5' /> Owner tools
-                  </p>
-                  <h1 className='mt-1 truncate text-3xl font-black tracking-tight md:text-4xl'>Manage r/{community.slug}</h1>
-                </div>
+              ) : null}
+            </div>
+            <div className='flex min-w-0 items-start gap-4 p-4 sm:p-6'>
+              <span className='relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-primary/10 text-xl font-semibold text-primary sm:size-16'>
+                {community.avatarUrl ? (
+                  <Image src={community.avatarUrl} alt={`${community.label} community avatar`} fill unoptimized className='object-cover' />
+                ) : (
+                  community.label.slice(0, 1).toUpperCase()
+                )}
+              </span>
+              <div className='min-w-0'>
+                <p className='inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground'>
+                  <Settings className='size-4' aria-hidden='true' /> Community settings
+                </p>
+                <h1 className='mt-1 break-words text-2xl font-semibold tracking-tight text-foreground sm:text-3xl'>
+                  Manage r/{community.slug}
+                </h1>
               </div>
             </div>
-            <div className='p-5 text-sm leading-6 text-muted-foreground md:p-6'>
-              Update the public identity, cover image, profile image, and color system for your community.
-            </div>
+            <p className='border-t border-border px-4 py-3 text-sm leading-6 text-muted-foreground sm:px-6'>
+              Update the public identity, cover image, profile image, and accent color for your community.
+            </p>
           </section>
           <CommunityManagementTabs
             memberCount={stats.memberCount}
@@ -110,6 +111,7 @@ const CommunitySettingsPage = async ({ params }: CommunitySettingsPageProps) => 
             visuals={<CommunityVisualSettingsForm community={community} />}
             members={<CommunityMembersPanel members={members} />}
             reports={<CommunityReportsPanel reports={reports} />}
+            moderation={moderation}
             posts={
               feed.rows.length ? (
                 <div className='space-y-3'>
@@ -151,7 +153,7 @@ const CommunitySettingsPage = async ({ params }: CommunitySettingsPageProps) => 
           </div>
         </aside>
       </div>
-    </main>
+    </section>
   );
 };
 
@@ -168,7 +170,7 @@ const CommunityOverview = ({
 }) => (
   <div className='space-y-5'>
     <div className='grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]'>
-      <div className='min-w-0 rounded border border-border bg-muted/25 p-4'>
+      <div className='celestia-card min-w-0 p-4'>
         <p className='celestia-panel-label'>Overview</p>
         <h2 className='mt-2 text-xl font-bold tracking-tight'>r/{community.slug}</h2>
         <p className='mt-3 whitespace-pre-wrap text-sm leading-6 text-muted-foreground'>
@@ -195,7 +197,7 @@ const CommunityOverview = ({
       />
     </div>
     <div className='grid gap-5 lg:grid-cols-2'>
-      <section className='rounded border border-border bg-muted/25 p-4'>
+      <section className='celestia-card p-4'>
         <h3 className='mb-3 flex items-center gap-2 text-sm font-semibold'>
           <UsersRound className='size-4 text-primary' /> New members
         </h3>
@@ -219,7 +221,7 @@ const CommunityOverview = ({
               <Link
                 key={post.id}
                 href={`/post/${post.id}`}
-                className='block rounded border border-border bg-background/60 px-3 py-2 celestia-hover-surface'
+                className='block rounded-lg px-3 py-3 celestia-hover-surface'
               >
                 <p className='truncate text-sm font-semibold'>{post.title}</p>
                 <p className='mt-1 font-mono text-[11px] text-muted-foreground'>
@@ -265,7 +267,7 @@ const MemberRow = ({ member }: { member: CommunityMember }) => {
   return (
     <Link
       href={`/u/${encodeURIComponent(member.userName)}`}
-      className='flex min-w-0 items-center gap-3 rounded border border-border bg-background/60 px-3 py-2 celestia-hover-surface'
+      className='flex min-h-14 min-w-0 items-center gap-3 rounded-lg px-3 py-2 celestia-hover-surface'
     >
       <UserAvatar user={member} />
       <span className='min-w-0 flex-1'>

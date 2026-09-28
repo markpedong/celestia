@@ -49,7 +49,7 @@ export const POST = async (request: Request) => {
     return generateErrorResponse('Invalid content action.');
   }
   if (kind === 'followed' && targetID === userID) return generateErrorResponse('You cannot follow yourself.');
-  if (!await contentTargetExists(targetType as ContentActionTarget, targetID)) {
+  if (!await contentTargetExists(targetType as ContentActionTarget, targetID, userID)) {
     return generateErrorResponse('Content not found.', 404);
   }
 

@@ -5,6 +5,7 @@ import { feedCacheKey, feedCacheTTL, feedCacheVersion, getFeedCache, setFeedCach
 import type { ApiResponse, CommunityFeed, FeedSort } from '@/lib/types';
 import { generateErrorResponse, generateSuccessResponse } from '@/services/request';
 import { NextResponse } from 'next/server';
+import { getCommunityAccess } from '@/lib/server/community-access';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,6 +20,8 @@ const respondWithFeed = async (slug: unknown, sort: unknown, cache = false) => {
   if (!community) return generateErrorResponse('Community not found.', 404);
 
   const sessionUser = await getSessionUser();
+  const access = await getCommunityAccess(communitySlug, sessionUser?.id);
+  if (!access?.canRead) return generateErrorResponse('Community not found.', 404);
   if (cache && !sessionUser) {
     const version = await feedCacheVersion();
     const cacheKey = feedCacheKey('community', { slug: community.slug, sort: feedSort, limit: 50, v: version });

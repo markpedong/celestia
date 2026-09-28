@@ -7,6 +7,7 @@ import { commentSchema } from '@/lib/form-schemas';
 import type { Comment } from '@/lib/types';
 import { generateErrorResponse, generateSuccessResponse } from '@/services/request';
 import { revalidatePath } from 'next/cache';
+import { readablePostWhere } from '@/lib/community-access';
 
 const addComment = async (input: {
   postID: string;
@@ -44,7 +45,7 @@ const addComment = async (input: {
     body: row.body,
     createdAt: row.createdAt.toISOString(),
     editedAt: row.editedAt?.toISOString() ?? null,
-    deletedAt: row.deletedAt?.toISOString() ?? null,
+    deletedAt: (row.deletedAt ?? row.moderatorRemovedAt)?.toISOString() ?? null,
   };
 };
 
@@ -57,6 +58,7 @@ const serializeComment = (row: {
   createdAt: Date;
   editedAt: Date | null;
   deletedAt: Date | null;
+  moderatorRemovedAt: Date | null;
 }): Comment => ({
   id: row.id,
   postID: row.postID,
@@ -65,7 +67,7 @@ const serializeComment = (row: {
   body: row.body,
   createdAt: row.createdAt.toISOString(),
   editedAt: row.editedAt?.toISOString() ?? null,
-  deletedAt: row.deletedAt?.toISOString() ?? null,
+  deletedAt: (row.deletedAt ?? row.moderatorRemovedAt)?.toISOString() ?? null,
 });
 
 export const GET = async (request: Request) => {
@@ -77,9 +79,9 @@ export const GET = async (request: Request) => {
   const viewerID = await getCurrentUserID();
 
   if (postID) return generateSuccessResponse(await getCommentTree(postID, viewerID));
-  if (authorID) return generateSuccessResponse(await listComments({ authorID }));
+  if (authorID) return generateSuccessResponse(await listComments({ authorID }, viewerID ?? undefined));
   if (votedBy && (value === '1' || value === '-1')) {
-    return generateSuccessResponse(await listVotedCommentsByUser(votedBy, Number(value) as -1 | 1));
+    return generateSuccessResponse(await listVotedCommentsByUser(votedBy, Number(value) as -1 | 1, viewerID ?? undefined));
   }
 
   return generateErrorResponse('Comment query is required.');
@@ -99,24 +101,21 @@ export const POST = async (request: Request) => {
   const parsed = commentSchema.safeParse({ body });
   if (!parsed.success) return generateErrorResponse(parsed.error.issues[0]?.message ?? 'Invalid comment.');
 
-  const post = await prisma.post.findUnique({
-    where: { id: postID },
-    select: { authorID: true, postTags: { select: { tagSlug: true } } },
+  const post = await prisma.post.findFirst({
+    where: { id: postID, AND: [readablePostWhere(userID)] },
+    select: { authorID: true, lockedAt: true, moderatorRemovedAt: true, postTags: { select: { tagSlug: true } } },
   });
   if (!post) return generateErrorResponse('Post not found.', 404);
+  if (post.lockedAt || post.moderatorRemovedAt) return generateErrorResponse('This discussion is closed.', 403);
 
   const communitySlugs = post.postTags.map(({ tagSlug }) => tagSlug);
-  const membership = communitySlugs.length
-    ? await prisma.communityMembers.findFirst({
-      where: { userID, communitySlug: { in: communitySlugs } },
-      select: { userID: true },
-    })
-    : null;
-  if (!membership) return generateErrorResponse('Join this community before commenting.', 403);
+  const membershipCount = await prisma.communityMembers.count({ where: { userID, communitySlug: { in: communitySlugs } } });
+  if (!communitySlugs.length || membershipCount !== communitySlugs.length) return generateErrorResponse('Join every tagged community before commenting.', 403);
+  if (await prisma.communityBan.findFirst({ where: { userID, communitySlug: { in: communitySlugs } } })) return generateErrorResponse('You are banned from this community.', 403);
 
   let parentAuthorID: string | null = null;
   if (parentID) {
-    const parent = await prisma.comment.findFirst({ where: { id: parentID, postID }, select: { id: true, authorID: true } });
+    const parent = await prisma.comment.findFirst({ where: { id: parentID, postID, deletedAt: null, moderatorRemovedAt: null }, select: { id: true, authorID: true } });
     if (!parent) return generateErrorResponse('Reply target not found.', 404);
     parentAuthorID = parent.authorID;
   }
@@ -151,13 +150,13 @@ export const PATCH = async (request: Request) => {
   const parsed = commentSchema.safeParse({ body });
   if (!parsed.success) return generateErrorResponse(parsed.error.issues[0]?.message ?? 'Invalid comment.');
 
-  const comment = await prisma.comment.findUnique({
-    where: { id: commentID },
-    select: { authorID: true, postID: true, deletedAt: true },
+  const comment = await prisma.comment.findFirst({
+    where: { id: commentID, post: readablePostWhere(userID) },
+    select: { authorID: true, postID: true, deletedAt: true, moderatorRemovedAt: true },
   });
   if (!comment) return generateErrorResponse('Comment not found.', 404);
   if (comment.authorID !== userID) return generateErrorResponse('Only the comment author can edit this comment.', 403);
-  if (comment.deletedAt) return generateErrorResponse('Deleted comments cannot be edited.');
+  if (comment.deletedAt || comment.moderatorRemovedAt) return generateErrorResponse('Removed comments cannot be edited.');
 
   const updated = await prisma.comment.update({
     where: { id: commentID },
@@ -176,8 +175,8 @@ export const DELETE = async (request: Request) => {
 
   const { commentID } = await request.json();
   if (typeof commentID !== 'string') return generateErrorResponse('Comment not found.', 404);
-  const comment = await prisma.comment.findUnique({
-    where: { id: commentID },
+  const comment = await prisma.comment.findFirst({
+    where: { id: commentID, post: readablePostWhere(userID) },
     select: { authorID: true, postID: true, deletedAt: true },
   });
   if (!comment) return generateErrorResponse('Comment not found.', 404);

@@ -11,6 +11,7 @@ import type {
 } from '@/lib/types';
 import { mapCommunityRow, mapSearchTagSuggestionRow } from './mappers';
 import { buildPostSearchWhere, tagsForPosts } from './post.queries';
+import { discoverableCommunityWhere, readablePostWhere } from '@/lib/community-access';
 
 const PAGE_SIZE = 20;
 
@@ -32,7 +33,7 @@ const usersByID = async (ids: string[]) => {
   return new Map(users.map(user => [user.id, mapSearchUser(user)]));
 };
 
-export const searchSuggestions = async (searchQuery: string): Promise<{
+export const searchSuggestions = async (searchQuery: string, viewerID?: string): Promise<{
   posts: SearchPostSuggestion[];
   tags: SearchTagSuggestion[];
 }> => {
@@ -41,12 +42,13 @@ export const searchSuggestions = async (searchQuery: string): Promise<{
 
   const [posts, tags] = await Promise.all([
     prisma.post.findMany({
-      where: buildPostSearchWhere(term),
+      where: { AND: [buildPostSearchWhere(term) ?? {}, readablePostWhere(viewerID)] },
       orderBy: { createdAt: 'desc' },
       take: 5,
     }),
     prisma.community.findMany({
       where: {
+        AND: [discoverableCommunityWhere(viewerID)],
         OR: [
           { slug: { contains: term.toLowerCase(), mode: 'insensitive' } },
           { label: { contains: term, mode: 'insensitive' } },
@@ -71,16 +73,20 @@ export const searchSuggestions = async (searchQuery: string): Promise<{
     posts: posts.map(post => ({
       id: post.id,
       title: post.title,
-      body: post.body,
+      body: post.isSpoiler || post.isNSFW ? 'Sensitive content' : post.body,
+      postType: post.postType,
+      sourceUrl: post.sourceUrl,
+      isSpoiler: post.isSpoiler,
+      isNSFW: post.isNSFW,
       tagSlugs: tagMap.get(post.id) ?? [],
     })),
-    tags: tags.map(tag => mapSearchTagSuggestionRow(tag, countMap.get(tag.slug) ?? 0)),
+    tags: tags.map(tag => mapSearchTagSuggestionRow(tag, tag.visibility === 'public' ? countMap.get(tag.slug) ?? 0 : 0)),
   };
 };
 
 export const searchAll = async (
   searchQuery: string,
-  options: { type?: SearchResultType; community?: string; page?: number } = {},
+  options: { type?: SearchResultType; community?: string; page?: number; viewerID?: string } = {},
 ): Promise<SearchResults> => {
   const term = searchQuery.trim().slice(0, 80);
   const type = options.type ?? 'posts';
@@ -101,7 +107,7 @@ export const searchAll = async (
   if (!term) return empty;
 
   if (type === 'posts') {
-    const filters: Prisma.PostWhereInput[] = [];
+    const filters: Prisma.PostWhereInput[] = [readablePostWhere(options.viewerID)];
     const searchWhere = buildPostSearchWhere(term);
     if (searchWhere) filters.push(searchWhere);
     if (community) filters.push({ postTags: { some: { tagSlug: community } } });
@@ -120,7 +126,11 @@ export const searchAll = async (
     const posts: SearchResultPost[] = rows.map(row => ({
       id: row.id,
       title: row.title,
-      body: row.body,
+      body: row.isSpoiler || row.isNSFW ? 'Sensitive content' : row.body,
+      postType: row.postType,
+      sourceUrl: row.sourceUrl,
+      isSpoiler: row.isSpoiler,
+      isNSFW: row.isNSFW,
       createdAt: row.createdAt.toISOString(),
       commentCount: row._count.comments,
       tagSlugs: row.postTags.map(tag => tag.tagSlug),
@@ -130,10 +140,11 @@ export const searchAll = async (
   }
 
   if (type === 'comments') {
-    const where = {
+    const where: Prisma.CommentWhereInput = {
       deletedAt: null,
+      moderatorRemovedAt: null,
       body: { contains: term, mode: 'insensitive' as const },
-      ...(community ? { post: { postTags: { some: { tagSlug: community } } } } : {}),
+      post: { AND: [readablePostWhere(options.viewerID), ...(community ? [{ postTags: { some: { tagSlug: community } } }] : [])] },
     };
     const [total, rows] = await Promise.all([
       prisma.comment.count({ where }),
@@ -158,7 +169,8 @@ export const searchAll = async (
   }
 
   if (type === 'communities') {
-    const where = {
+    const where: Prisma.CommunityWhereInput = {
+      AND: [discoverableCommunityWhere(options.viewerID)],
       OR: [
         { slug: { contains: term.toLowerCase(), mode: 'insensitive' as const } },
         { label: { contains: term, mode: 'insensitive' as const } },
@@ -180,7 +192,7 @@ export const searchAll = async (
       total,
       communities: rows.map(row => ({
         ...mapCommunityRow(row),
-        postCount: row._count.postTags,
+        postCount: row.visibility === 'public' ? row._count.postTags : 0,
         memberCount: row._count.memberships,
       })),
     };

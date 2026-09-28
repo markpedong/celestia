@@ -19,7 +19,7 @@ export const GET = async (request: Request,) => {
 
   if (!slug) return generateSuccessResponse(await listCommunity());
 
-  const community = await getCommunityBySlug(slug);
+  const community = await getCommunityBySlug(slug, (await getCurrentUserID()) ?? undefined);
   if (!community) return generateErrorResponse('Community not found.', 404);
 
   return generateSuccessResponse(community);
@@ -77,7 +77,7 @@ export const POST = async (request: Request) => {
         createdByID: userID,
       },
     });
-    await tx.communityMembers.create({ data: { userID, communitySlug } });
+    await tx.communityMembers.create({ data: { userID, communitySlug, role: 'owner' } });
   });
 
   revalidatePath('/');
@@ -93,7 +93,7 @@ export const PATCH = async (request: Request) => {
     return generateErrorResponse('Community update limit reached. Try again later.', 429);
   }
 
-  const { slug, label, description, hashColor, avatarUrl, coverUrl } = await request.json();
+  const { slug, label, description, hashColor, avatarUrl, coverUrl, rules, visibility } = await request.json();
 
   const community = await prisma.community.findUnique({
     where: { slug },
@@ -109,6 +109,10 @@ export const PATCH = async (request: Request) => {
     hashColor: hashColor ?? community.hashColor,
   });
   if (!parsed.success) return generateErrorResponse(parsed.error.issues[0]?.message ?? 'Invalid community settings.');
+  if (rules !== undefined && (!Array.isArray(rules) || rules.length > 15 || !rules.every(rule => typeof rule === 'string' && rule.trim().length >= 3 && rule.trim().length <= 200))) {
+    return generateErrorResponse('Use up to 15 rules of 3 to 200 characters.');
+  }
+  if (visibility !== undefined && visibility !== 'public' && visibility !== 'restricted' && visibility !== 'private') return generateErrorResponse('Invalid community visibility.');
   if (avatarUrl !== undefined && avatarUrl !== null && avatarUrl !== '' &&
       (typeof avatarUrl !== 'string' || !isOwnedPublicFileUrl(avatarUrl, 'community-avatars', userID))) {
     return generateErrorResponse('Invalid community profile image.');
@@ -124,6 +128,8 @@ export const PATCH = async (request: Request) => {
       label: parsed.data.label,
       description: parsed.data.description,
       hashColor: parsed.data.hashColor,
+      ...(rules !== undefined ? { rules: rules.map((rule: string) => rule.trim()) } : {}),
+      ...(visibility !== undefined ? { visibility } : {}),
       ...(avatarUrl !== undefined ? { avatarUrl: avatarUrl || null } : {}),
       ...(coverUrl !== undefined ? { coverUrl: coverUrl || null } : {}),
     },

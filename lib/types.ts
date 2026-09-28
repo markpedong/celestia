@@ -29,18 +29,20 @@ export type User = UsersModel;
 
 export type Tag = Pick<CommunityModel, 'slug' | 'label' | 'hashColor' | 'avatarUrl'>;
 
-export type Community = Pick<CommunityModel, 'slug' | 'label' | 'description' | 'hashColor' | 'avatarUrl' | 'coverUrl'> & {
+export type Community = Pick<CommunityModel, 'slug' | 'label' | 'description' | 'hashColor' | 'avatarUrl' | 'coverUrl' | 'rules' | 'visibility'> & {
   createdByID?: string;
   createdAt?: string;
 };
 
-export type Post = Omit<PostModel, 'createdAt'> & {
+export type Post = Omit<PostModel, 'createdAt' | 'moderatorRemovedAt' | 'lockedAt' | 'pinnedAt'> & {
   tagSlugs: string[];
   createdAt: string;
+  lockedAt: string | null;
+  pinnedAt: string | null;
   commentCount: number;
 };
 
-export type Comment = Omit<CommentModel, 'createdAt' | 'editedAt' | 'deletedAt'> & {
+export type Comment = Omit<CommentModel, 'createdAt' | 'editedAt' | 'deletedAt' | 'moderatorRemovedAt'> & {
   createdAt: string;
   editedAt: string | null;
   deletedAt: string | null;
@@ -92,6 +94,10 @@ export type SearchPostSuggestion = {
   title: string;
   body: string;
   tagSlugs: string[];
+  postType: string;
+  sourceUrl: string | null;
+  isSpoiler: boolean;
+  isNSFW: boolean;
 };
 
 export type SearchTagSuggestion = Tag & {
@@ -107,6 +113,10 @@ export type SearchResultPost = {
   createdAt: string;
   commentCount: number;
   tagSlugs: string[];
+  postType: string;
+  sourceUrl: string | null;
+  isSpoiler: boolean;
+  isNSFW: boolean;
   author: SearchResultUser | null;
 };
 
@@ -145,6 +155,7 @@ export type CommunityStats = {
 
 export type CommunityMember = User & {
   joinedAt: string;
+  role: string;
 };
 
 export type UserStats = {

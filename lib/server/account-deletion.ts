@@ -108,6 +108,7 @@ const cleanupApplicationData = async (userID: string, leaseToken: string) => {
       where: { OR: [{ userID }, { targetType: 'user', targetID: userID }, ...targets] },
     });
     await tx.vote.deleteMany({ where: { OR: [{ userID }, ...targets] } });
+    await tx.communityInvite.deleteMany({ where: { OR: [{ userID }, { invitedByID: userID }] } });
     await tx.communityMembers.deleteMany({ where: { userID } });
     await tx.chatParticipant.deleteMany({ where: { userID } });
     await tx.community.updateMany({ where: { createdByID: userID }, data: { createdByID: null } });

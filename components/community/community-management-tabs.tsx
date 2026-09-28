@@ -1,12 +1,12 @@
 'use client';
 
-import { AnimatePresence, motion } from 'framer-motion';
-import { BarChart3, FileText, Flag, ImageIcon, Info, UsersRound } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { BarChart3, FileText, Flag, ImageIcon, Info, Shield, UsersRound } from 'lucide-react';
 import classNames from 'classnames';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import styles from './community-management-tabs.module.scss';
 
-type CommunityManagementTab = 'overview' | 'details' | 'visuals' | 'members' | 'posts' | 'reports';
+type CommunityManagementTab = 'overview' | 'details' | 'visuals' | 'members' | 'posts' | 'reports' | 'moderation';
 
 type CommunityManagementTabsProps = {
   overview: ReactNode;
@@ -15,6 +15,7 @@ type CommunityManagementTabsProps = {
   members: ReactNode;
   posts: ReactNode;
   reports: ReactNode;
+  moderation: ReactNode;
   memberCount: number;
   postCount: number;
   reportCount: number;
@@ -32,6 +33,7 @@ const tabs: {
   { id: 'members', label: 'Members', icon: UsersRound, count: 'memberCount' },
   { id: 'posts', label: 'Posts', icon: FileText, count: 'postCount' },
   { id: 'reports', label: 'Reports', icon: Flag, count: 'reportCount' },
+  { id: 'moderation', label: 'Moderation', icon: Shield },
 ];
 
 export const CommunityManagementTabs = ({
@@ -41,14 +43,16 @@ export const CommunityManagementTabs = ({
   members,
   posts,
   reports,
+  moderation,
   memberCount,
   postCount,
   reportCount,
 }: CommunityManagementTabsProps) => {
-  const panels = { overview, details, visuals, members, posts, reports };
+  const panels = { overview, details, visuals, members, posts, reports, moderation };
   const counts = { memberCount, postCount, reportCount };
   const [activeTab, setActiveTab] = useState<CommunityManagementTab>('overview');
   const [direction, setDirection] = useState(1);
+  const reducedMotion = useReducedMotion();
   const tabRefs = useRef<Partial<Record<CommunityManagementTab, HTMLButtonElement>>>({});
   const [indicator, setIndicator] = useState({ left: 0, width: 0 });
   const activeIndex = tabs.findIndex(tab => tab.id === activeTab);
@@ -112,15 +116,15 @@ export const CommunityManagementTabs = ({
           <motion.div
             key={activeTab}
             custom={direction}
-            initial='enter'
+            initial={reducedMotion ? false : 'enter'}
             animate='center'
             exit='exit'
             variants={{
-              enter: (travelDirection: number) => ({ opacity: 0, x: travelDirection * 24 }),
+              enter: (travelDirection: number) => ({ opacity: 0, x: reducedMotion ? 0 : travelDirection * 8 }),
               center: { opacity: 1, x: 0 },
-              exit: (travelDirection: number) => ({ opacity: 0, x: travelDirection * -24 }),
+              exit: (travelDirection: number) => ({ opacity: 0, x: reducedMotion ? 0 : travelDirection * -8 }),
             }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: reducedMotion ? 0 : 0.15, ease: [0.22, 1, 0.36, 1] }}
           >
             {panels[activeTab]}
           </motion.div>
